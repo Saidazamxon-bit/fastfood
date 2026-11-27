@@ -1,0 +1,10 @@
+node_modules/
+frontend/dist/
+deploy/
+backend/api/config.php
+backend/api/uploads/*
+!backend/api/uploads/.htaccess
+!backend/api/uploads/.gitkeep
+.env
+*.log
+.DS_Store

@@ -1,0 +1,21 @@
+# FastFood REST API — Apache front controller
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Pass Authorization header to PHP (some shared hosts strip it)
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^uploads/ - [L]
+  RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+
+# Never expose internal files
+<FilesMatch "^(config\.php|config\.example\.php|bootstrap\.php)$">
+  Require all denied
+</FilesMatch>
