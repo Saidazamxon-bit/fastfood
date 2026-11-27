@@ -93,6 +93,7 @@ export function imageUrl(src: string | null | undefined, width?: number): string
     }
     return src;
   }
+  if (src.startsWith('/img/')) return src; // bundled with the frontend
   if (src.startsWith('/')) {
     const origin = API_BASE.startsWith('http') ? new URL(API_BASE).origin : '';
     return origin + src;

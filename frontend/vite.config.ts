@@ -54,7 +54,7 @@ export default defineConfig({
           {
             urlPattern: ({ url, request }) =>
               request.destination === 'image' &&
-              (url.hostname === 'images.unsplash.com' || url.pathname.startsWith('/api/uploads/')),
+              (url.hostname === 'images.unsplash.com' || url.pathname.startsWith('/api/uploads/') || url.pathname.startsWith('/img/')),
             handler: 'CacheFirst',
             options: {
               cacheName: 'images',

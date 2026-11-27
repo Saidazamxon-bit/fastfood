@@ -169,7 +169,7 @@ Demo buyurtmalarni qayta yaratish: `php backend/api/bin/generate-demo-orders.php
 
 ## Real mahsulotlarni qo'shish
 
-Admin panel → Mahsulotlar → "Yangi mahsulot": rasm yuklang (JPG/PNG/WEBP, 5 MB gacha, avtomatik 1600px gacha kichraytiriladi), narx, tarkib va variantlarni kiriting. Demo mahsulotlar Unsplash rasmlaridan foydalanadi — real fotolaringiz bilan almashtiring. Rasm ochilmasa, kategoriya belgisi bilan chiroyli zaxira ko'rinish chiqadi.
+Admin panel → Mahsulotlar → "Yangi mahsulot": rasm yuklang (JPG/PNG/WEBP, 5 MB gacha, avtomatik 1600px gacha kichraytiriladi), narx, tarkib va variantlarni kiriting. Demo mahsulotlarning fotosuratlari loyiha ichida saqlangan (`frontend/public/img/menu/`, 800×600, [Unsplash License](https://unsplash.com/license) — tijoriy foydalanish bepul). Ular tashqi saytga bog'liq emas va oflayn rejimda ham keshlanadi. O'z restoraningiz fotolari bilan almashtirishingiz tavsiya etiladi. Rasm ochilmasa, kategoriya belgisi bilan zaxira ko'rinish chiqadi.
 
 ## API qisqacha
 

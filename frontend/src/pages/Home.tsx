@@ -53,10 +53,19 @@ function Hero({ stats }: { stats?: HomeData['stats'] }) {
             </dl>
           </div>
           <div className="relative order-1 md:order-2">
-            <div className="absolute inset-[12%] rounded-full bg-brand-600" />
-            <img src="/hero-burger.svg" alt="Double Patty Burger" className="relative mx-auto w-[62%] max-w-md drop-shadow-2xl sm:w-full" width={600} height={520} />
+            <div className="relative overflow-hidden rounded-[2rem] ring-1 ring-white/10">
+              <img
+                src="/img/menu/banner-3.jpg"
+                alt="Double Patty Burger"
+                width={800}
+                height={600}
+                className="aspect-[4/3] w-full object-cover"
+                onError={(e) => ((e.currentTarget as HTMLImageElement).src = '/hero-burger.svg')}
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-transparent" />
+            </div>
             {config && config.delivery.free_from > 0 && (
-              <div className="absolute bottom-0 left-0 hidden rounded-2xl bg-white px-4 py-3 text-ink shadow-lift sm:bottom-6 sm:block">
+              <div className="absolute -bottom-3 left-4 hidden rounded-2xl bg-white px-4 py-3 text-ink shadow-lift sm:block">
                 <div className="text-[11px] text-ink-3">Bepul yetkazish</div>
                 <div className="text-sm font-semibold">{money(config.delivery.free_from)} dan</div>
               </div>
