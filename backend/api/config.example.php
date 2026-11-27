@@ -11,7 +11,14 @@ return [
     // Public URL of the site (no trailing slash). Used for payment return URLs.
     'app_url' => 'https://example.uz',
 
+    // Create tables + demo menu automatically on an empty database (otherwise import database/*.sql)
+    'auto_install' => false,
+    'demo_data' => false,
+    // Behind a reverse proxy / CDN (Cloudflare, Vercel): read client IP from X-Forwarded-For
+    'trust_proxy' => false,
+
     'db' => [
+        'driver' => 'mysql',          // 'mysql' or 'pgsql'
         'host' => 'localhost',
         'port' => 3306,
         'name' => 'fastfood',
@@ -31,6 +38,7 @@ return [
 
     'uploads' => [
         'max_size_mb' => 5,
+        'driver' => 'file',           // 'file' (api/uploads/) or 'db' (stored in database, for serverless)
     ],
 
     // Payment providers. Leave keys empty until you sign the contract —

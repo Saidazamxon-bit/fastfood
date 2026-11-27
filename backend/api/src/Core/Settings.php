@@ -67,10 +67,7 @@ final class Settings
     public static function set(array $values): void
     {
         foreach ($values as $k => $v) {
-            Db::query(
-                'INSERT INTO settings (`key`, `value`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)',
-                [$k, (string)$v]
-            );
+            Db::upsert('settings', ['key' => $k, 'value' => (string)$v], 'key', ['value']);
         }
         self::$cache = null;
     }

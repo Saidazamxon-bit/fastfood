@@ -2,7 +2,7 @@
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
-DROP TABLE IF EXISTS payments, bonus_transactions, order_status_history, order_items, orders,
+DROP TABLE IF EXISTS media, payments, bonus_transactions, order_status_history, order_items, orders,
   favorites, addresses, auth_tokens, login_attempts, product_options, products, categories,
   promo_codes, banners, settings, users, admins;
 
@@ -256,4 +256,14 @@ CREATE TABLE payments (
 CREATE TABLE settings (
   `key` VARCHAR(60) PRIMARY KEY,
   `value` TEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Uploaded images stored in the database (used when uploads.driver = 'db', e.g. on Vercel)
+CREATE TABLE media (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(40) NOT NULL UNIQUE,
+  mime VARCHAR(40) NOT NULL,
+  size INT UNSIGNED NOT NULL,
+  data MEDIUMTEXT NOT NULL,        -- base64
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

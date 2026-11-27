@@ -50,8 +50,8 @@ final class DashboardController
         // monthly revenue for last 12 months
         $from12 = date('Y-m-01', strtotime('first day of -11 months'));
         $rows = Db::all(
-            "SELECT DATE_FORMAT(created_at, '%Y-%m') AS m, COUNT(*) AS orders, COALESCE(SUM(total),0) AS revenue
-             FROM orders WHERE status <> 'cancelled' AND created_at >= ? GROUP BY DATE_FORMAT(created_at, '%Y-%m')",
+            'SELECT ' . Db::monthExpr('created_at') . " AS m, COUNT(*) AS orders, COALESCE(SUM(total),0) AS revenue
+             FROM orders WHERE status <> 'cancelled' AND created_at >= ? GROUP BY " . Db::monthExpr('created_at'),
             [$from12]
         );
         $byMonth = [];

@@ -34,8 +34,8 @@ final class OrdersController
             $params['from'] = $from;
         }
         if (($to = $req->query('date_to')) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $to)) {
-            $where[] = 'created_at < DATE_ADD(:to, INTERVAL 1 DAY)';
-            $params['to'] = $to;
+            $where[] = 'created_at < :to';
+            $params['to'] = date('Y-m-d', strtotime($to . ' +1 day'));
         }
         if (($pm = $req->query('payment_method')) && in_array($pm, ['cash', 'card_courier', 'click', 'payme'], true)) {
             $where[] = 'payment_method = :pm';

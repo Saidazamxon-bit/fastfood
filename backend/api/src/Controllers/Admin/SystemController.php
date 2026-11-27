@@ -153,12 +153,17 @@ final class SystemController
         if (!$ext || @getimagesize($f['tmp_name']) === false) {
             throw HttpException::unprocessable('Faqat JPG, PNG yoki WEBP rasmlar qabul qilinadi');
         }
-        $dir = dirname(__DIR__, 3) . '/uploads/' . date('Y/m');
-        if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {
-            throw new HttpException(500, 'Yuklash papkasini yaratib bo\'lmadi');
-        }
+        $useDb = Config::get('uploads.driver', 'file') === 'db';
         $name = bin2hex(random_bytes(12)) . '.' . $ext;
-        $target = $dir . '/' . $name;
+        if ($useDb) {
+            $target = tempnam(sys_get_temp_dir(), 'ffimg');
+        } else {
+            $dir = dirname(__DIR__, 3) . '/uploads/' . date('Y/m');
+            if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {
+                throw new HttpException(500, 'Yuklash papkasini yaratib bo\'lmadi');
+            }
+            $target = $dir . '/' . $name;
+        }
 
         // Re-encode with GD when available: strips metadata and any embedded payloads, limits dimensions
         $saved = false;
@@ -194,6 +199,12 @@ final class SystemController
         }
         if (!$saved && !move_uploaded_file($f['tmp_name'], $target)) {
             throw new HttpException(500, 'Faylni saqlab bo\'lmadi');
+        }
+        if ($useDb) {
+            $bytes = (string)file_get_contents($target);
+            @unlink($target);
+            Db::insert('media', ['name' => $name, 'mime' => $mime, 'size' => strlen($bytes), 'data' => base64_encode($bytes)]);
+            return ['url' => '/api/media/' . $name];
         }
         @chmod($target, 0644);
         $base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/api/index.php')), '/');

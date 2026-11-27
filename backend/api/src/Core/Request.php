@@ -115,6 +115,13 @@ final class Request
 
     public function ip(): string
     {
+        if (Config::get('trust_proxy')) {
+            $fwd = $_SERVER['HTTP_X_REAL_IP'] ?? $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '';
+            $first = trim(explode(',', (string)$fwd)[0]);
+            if ($first !== '' && filter_var($first, FILTER_VALIDATE_IP)) {
+                return substr($first, 0, 45);
+            }
+        }
         return substr((string)($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'), 0, 45);
     }
 

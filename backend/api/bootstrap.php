@@ -19,12 +19,13 @@ spl_autoload_register(static function (string $class): void {
 });
 
 $configFile = getenv('FASTFOOD_CONFIG') ?: __DIR__ . '/config.php';
-if (!is_file($configFile)) {
+$config = is_file($configFile) ? require $configFile : App\Core\EnvConfig::build();
+if (!$config) {
     http_response_code(500);
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode(['error' => ['message' => 'config.php topilmadi. config.example.php dan nusxa oling.']]);
+    echo json_encode(['error' => ['message' => 'Sozlama topilmadi: config.php yarating yoki DATABASE_URL muhit o\'zgaruvchisini bering.']]);
     exit;
 }
 
-App\Core\Config::load(require $configFile);
+App\Core\Config::load($config);
 date_default_timezone_set(App\Core\Config::get('timezone', 'Asia/Tashkent'));

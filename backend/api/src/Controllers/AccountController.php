@@ -137,7 +137,10 @@ final class AccountController
             throw HttpException::notFound('Manzil topilmadi');
         }
         if (!Db::value('SELECT id FROM addresses WHERE user_id = ? AND is_default = 1', [$u['id']])) {
-            Db::query('UPDATE addresses SET is_default = 1 WHERE user_id = ? ORDER BY id DESC LIMIT 1', [$u['id']]);
+            $last = Db::value('SELECT id FROM addresses WHERE user_id = ? ORDER BY id DESC LIMIT 1', [$u['id']]);
+            if ($last) {
+                Db::query('UPDATE addresses SET is_default = 1 WHERE id = ?', [(int)$last]);
+            }
         }
         return ['ok' => true];
     }
@@ -163,7 +166,7 @@ final class AccountController
         if (!Db::value('SELECT id FROM products WHERE id = ? AND is_active = 1', [$pid])) {
             throw HttpException::notFound('Mahsulot topilmadi');
         }
-        Db::query('INSERT IGNORE INTO favorites (user_id, product_id) VALUES (?, ?)', [$u['id'], $pid]);
+        Db::insertIgnore('favorites', ['user_id' => (int)$u['id'], 'product_id' => $pid]);
         return ['ok' => true, 'is_favorite' => true];
     }
 

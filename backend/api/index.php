@@ -27,10 +27,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
     exit;
 }
 
+// Serverless hosting: create tables + demo menu on first request to an empty database
+try {
+    if (Config::get('auto_install')) {
+        App\Core\Installer::ensure();
+    }
+} catch (\Throwable $e) {
+    error_log('[fastfood][install] ' . $e->getMessage());
+    Response::error(503, Config::isDev() ? 'Install: ' . $e->getMessage() : 'Ma\'lumotlar bazasiga ulanib bo\'lmadi');
+}
+
 $r = new Router();
 
 // ---------- public
-$r->get('/health', fn() => ['ok' => true, 'time' => date('c')]);
+$r->get('/health', fn() => ['ok' => true, 'time' => date('c'), 'db' => App\Core\Db::driver()]);
+$r->get('/media/{name}', [App\Controllers\MediaController::class, 'show']);
 $r->get('/config', [CatalogController::class, 'config']);
 $r->get('/home', [CatalogController::class, 'home']);
 $r->get('/categories', [CatalogController::class, 'categories']);
