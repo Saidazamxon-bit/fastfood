@@ -114,6 +114,27 @@ build-deploy.sh       hostingga yuklash uchun tayyor papka yaratadi
 
 ---
 
+## Vercel'ga deploy (PostgreSQL bilan)
+
+Loyiha Vercel'da ham ishlaydi: frontend statik, PHP API esa `vercel-php` runtime orqali serverless funksiya sifatida (`vercel.json`, `api/index.php`). Vercel MySQL bermagani uchun baza sifatida **Neon** yoki **Supabase** (PostgreSQL) ishlatiladi — backend ikkala bazani ham qo'llaydi.
+
+1. Vercel → loyiha → **Storage** → **Create Database** → **Neon** → loyihaga ulang. Vercel `DATABASE_URL` / `DATABASE_URL_UNPOOLED` o'zgaruvchilarini avtomatik qo'shadi.
+2. **Redeploy** qiling. Birinchi so'rovda jadvallar, menyu va (agar `DEMO_DATA=1` bo'lsa) demo buyurtmalar avtomatik yaratiladi.
+3. Admin: `/admin` → `admin@fastfood.uz` / `Admin12345` — parolni darhol o'zgartiring.
+
+Muhit o'zgaruvchilari (Settings → Environment Variables):
+
+| O'zgaruvchi | Vazifasi |
+|---|---|
+| `DATABASE_URL_UNPOOLED` yoki `DATABASE_URL` | Neon/Supabase tomonidan avtomatik qo'shiladi |
+| `DEMO_DATA` | `1` — bo'sh bazaga 60 kunlik demo buyurtmalar qo'shish |
+| `APP_URL` | Sayt manzili (bo'lmasa Vercel production domeni olinadi) |
+| `CLICK_SERVICE_ID`, `CLICK_MERCHANT_ID`, `CLICK_MERCHANT_USER_ID`, `CLICK_SECRET_KEY` | Click ulash |
+| `PAYME_MERCHANT_ID`, `PAYME_KEY`, `PAYME_TEST_MODE` | Payme ulash |
+| `AUTO_INSTALL` | `0` — avtomatik o'rnatishni o'chirish |
+
+Vercel'da fayl tizimi doimiy emas, shuning uchun admin yuklagan rasmlar bazada saqlanadi va `/api/media/...` orqali beriladi.
+
 ## Click va Payme ulash
 
 Shartnoma imzolangach, kabinetdan olingan ma'lumotlarni `api/config.php` ga kiriting va `enabled => true` qiling.
