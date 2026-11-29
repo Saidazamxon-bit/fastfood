@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import Icon, { type IconName } from '../components/Icon';
+import { Wordmark } from '../components/Brand';
 import { Field, Spinner } from '../components/ui';
 import { api, ApiError } from '../lib/api';
 import { cn } from '../lib/format';
@@ -39,10 +40,10 @@ function AdminLogin() {
 
   return (
     <div className="grid min-h-screen place-items-center bg-ink p-4">
-      <form onSubmit={submit} className="w-full max-w-sm rounded-4xl bg-white p-8 shadow-lift">
-        <img src="/icons/logo.svg" alt="" className="h-12 w-12" />
-        <h1 className="mt-5 text-2xl font-bold">Admin panel</h1>
-        <p className="mt-1 text-sm text-ink-3">FastFood boshqaruv tizimi</p>
+      <form onSubmit={submit} className="w-full max-w-sm overflow-hidden rounded-4xl bg-white p-8 shadow-lift">
+        <div className="-mx-8 -mt-8 mb-6 bg-ink py-7 text-center"><Wordmark tagline className="text-[48px]" /></div>
+        <h1 className="text-2xl font-bold">Admin panel</h1>
+        <p className="mt-1 text-sm text-ink-3">Appetit boshqaruv tizimi</p>
         <div className="mt-6 space-y-4">
           <Field label="Email">
             <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" autoFocus />
@@ -98,7 +99,7 @@ function useNewOrderAlerts() {
         }
         lastId.current = r.latest_id;
         setNewCount(r.new_count);
-        document.title = r.new_count ? `(${r.new_count}) Admin — FastFood` : 'Admin — FastFood';
+        document.title = r.new_count ? `(${r.new_count}) Admin — Appetit` : 'Admin — Appetit';
       } catch {
         /* ignore */
       }
@@ -108,7 +109,7 @@ function useNewOrderAlerts() {
     return () => {
       stop = true;
       clearInterval(id);
-      document.title = 'FastFood';
+      document.title = 'Appetit';
     };
   }, [navigate]);
   return newCount;
@@ -127,9 +128,8 @@ function Shell() {
   const sidebar = (
     <nav className="flex h-full flex-col gap-1 p-4" aria-label="Admin">
       <div className="mb-6 flex items-center gap-2.5 px-2">
-        <img src="/icons/logo.svg" alt="" className="h-9 w-9" />
         <div>
-          <div className="text-sm font-bold text-white">FastFood</div>
+          <Wordmark className="text-[30px]" />
           <div className="text-[11px] text-white/50">Boshqaruv paneli</div>
         </div>
       </div>

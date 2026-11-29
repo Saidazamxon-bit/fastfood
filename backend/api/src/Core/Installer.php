@@ -25,19 +25,37 @@ final class Installer
         }
     }
 
+    /**
+     * SEED_VERSION (optional): when it differs from the version stored in the database,
+     * the database is reset ONCE to the bundled demo data. Change it only on purpose —
+     * all orders, customers and edits are deleted.
+     */
     public static function ensure(): void
     {
-        $flag = sys_get_temp_dir() . '/ff_installed_' . md5((string)Config::get('db.host') . Config::get('db.name'));
+        $seedVersion = (string)(Config::get('seed_version') ?? '');
+        $flag = sys_get_temp_dir() . '/ff_installed_' . md5((string)Config::get('db.host') . Config::get('db.name') . $seedVersion);
         if (is_file($flag)) {
             return;
         }
         if (!self::isInstalled()) {
-            self::install((bool)Config::get('demo_data', false));
+            self::install((bool)Config::get('demo_data', false), $seedVersion);
+        } elseif ($seedVersion !== '' && self::storedSeedVersion() !== $seedVersion) {
+            self::install((bool)Config::get('demo_data', false), $seedVersion, true);
         }
         @touch($flag);
     }
 
-    public static function install(bool $withDemoOrders): void
+    private static function storedSeedVersion(): ?string
+    {
+        try {
+            $v = Db::value("SELECT `value` FROM settings WHERE `key` = 'seed_version'");
+            return $v === null ? null : (string)$v;
+        } catch (\PDOException) {
+            return null;
+        }
+    }
+
+    public static function install(bool $withDemoOrders, string $seedVersion = '', bool $reset = false): void
     {
         $pdo = Db::pdo();
         $pg = Db::isPg();
@@ -47,7 +65,7 @@ final class Installer
             $pdo->query("SELECT GET_LOCK('ff_install', 60)");
         }
         try {
-            if (self::isInstalled()) {
+            if (self::isInstalled() && (!$reset || self::storedSeedVersion() === $seedVersion)) {
                 return; // another request finished first
             }
             $dir = self::root();
@@ -62,6 +80,10 @@ final class Installer
             if ($pg) {
                 $pdo->exec(SqlDialect::pgResetSequences());
             }
+            if ($seedVersion !== '') {
+                Db::upsert('settings', ['key' => 'seed_version', 'value' => $seedVersion], 'key', ['value']);
+            }
+            Settings::reset();
         } finally {
             if ($pg) {
                 $pdo->exec('SELECT pg_advisory_unlock(7349021)');

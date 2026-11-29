@@ -10,6 +10,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@fontsource/fredoka": "^5.1.0",
     "@fontsource/poppins": "5.1.0",
     "leaflet": "1.9.4",
     "react": "18.3.1",

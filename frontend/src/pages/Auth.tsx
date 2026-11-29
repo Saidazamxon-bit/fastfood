@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon';
+import { Wordmark } from '../components/Brand';
 import { Field, Spinner } from '../components/ui';
 import { api, ApiError } from '../lib/api';
 import { cn, dateTime, isValidPhone, maskPhone, money } from '../lib/format';
@@ -11,8 +12,8 @@ function AuthShell({ title, subtitle, children }: { title: string; subtitle: str
   return (
     <div className="container-x flex justify-center pt-8">
       <div className="w-full max-w-md">
-        <div className="card p-6 sm:p-8">
-          <img src="/icons/logo.svg" alt="" className="h-12 w-12" />
+        <div className="card overflow-hidden p-6 sm:p-8">
+          <div className="-mx-6 -mt-6 mb-2 bg-ink px-6 py-6 text-center sm:-mx-8 sm:-mt-8"><Wordmark tagline className="text-[44px]" /></div>
           <h1 className="mt-5 text-2xl font-bold tracking-tight">{title}</h1>
           <p className="mt-1 text-sm text-ink-3">{subtitle}</p>
           <div className="mt-6">{children}</div>

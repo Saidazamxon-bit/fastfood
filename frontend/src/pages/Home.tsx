@@ -17,15 +17,15 @@ function Hero({ stats }: { stats?: HomeData['stats'] }) {
         <div className="relative grid items-center gap-6 p-6 sm:p-10 md:grid-cols-2 lg:p-14">
           <div className="order-2 md:order-1">
             <span className="hidden items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 sm:inline-flex text-xs font-medium text-white/80 ring-1 ring-white/10">
-              <Icon name="flame" size={14} className="text-flame-400" /> Har bir burger buyurtmadan keyin tayyorlanadi
+              <Icon name="flame" size={14} className="text-brand-500" /> Cheesesteak &amp; Burgers
             </span>
             <h1 className="mt-4 text-balance text-[2.1rem] font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-              Issiq. Shirali.
+              Haqiqiy cheesesteak.
               <br />
               <span className="text-brand-500">{config?.delivery.time_max ?? 45} daqiqada</span> eshigingizda.
             </h1>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-white/60 sm:text-base">
-              Burger, lavash, pizza va kombo to'plamlar. Har bir buyurtmadan {config?.bonus.percent ?? 5}% keshbek bonus sifatida qaytadi.
+              Yupqa mol go'shti, mo'l eritilgan pishloq va qarsildoq bulochka. Cheesesteak, burger va kombo to'plamlar — har buyurtmadan {config?.bonus.percent ?? 5}% keshbek.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link to="/menu" className="btn-primary px-6 py-3.5 text-base">
@@ -55,12 +55,12 @@ function Hero({ stats }: { stats?: HomeData['stats'] }) {
           <div className="relative order-1 md:order-2">
             <div className="relative overflow-hidden rounded-[2rem] ring-1 ring-white/10">
               <img
-                src="/img/menu/banner-3.jpg"
-                alt="Double Patty Burger"
+                src="/img/menu/classic-cheesesteak.jpg"
+                alt="Classic Philly Cheesesteak"
                 width={800}
                 height={600}
                 className="aspect-[4/3] w-full object-cover"
-                onError={(e) => ((e.currentTarget as HTMLImageElement).src = '/hero-burger.svg')}
+                onError={(e) => ((e.currentTarget as HTMLImageElement).src = '/img/menu/banner-3.jpg')}
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-transparent" />
             </div>
@@ -146,7 +146,7 @@ function Banners({ banners }: { banners?: Banner[] }) {
 }
 
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'flame', title: 'Faqat yangi tayyorlangan', text: "Kotletlar grilda, buyurtmangizdan so'ng pishiriladi. Muzlatilgan yarim tayyor mahsulot yo'q." },
+  { icon: 'flame', title: 'Faqat yangi tayyorlangan', text: "Go'sht va kotletlar grilda, buyurtmangizdan so'ng pishiriladi. Bulochkalar har kuni yangi." },
   { icon: 'truck', title: 'Tezkor yetkazish', text: "O'z kuryerlarimiz termosumkalarda issiq holda olib boradi. Buyurtmani onlayn kuzating." },
   { icon: 'gift', title: 'Har buyurtmada bonus', text: "Ro'yxatdan o'ting va har xariddan keshbek oling. Bonuslar bilan keyingi buyurtmani to'lang." },
 ];
@@ -158,7 +158,7 @@ function About() {
       <div className="grid gap-8 rounded-4xl bg-white p-6 shadow-card sm:p-10 lg:grid-cols-5">
         <div className="lg:col-span-2">
           <span className="text-xs font-semibold uppercase tracking-widest text-brand-600">Biz haqimizda</span>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Fast food — lekin sifatga shoshilmaymiz</h2>
+          <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Cheesesteak va burgerlar — sifatga shoshilmaymiz</h2>
           <p className="mt-4 text-sm leading-relaxed text-ink-3">{config?.restaurant.about}</p>
           {config?.restaurant.address && (
             <p className="mt-4 flex items-center gap-2 text-sm text-ink-2">

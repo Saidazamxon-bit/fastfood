@@ -114,7 +114,7 @@ export function InstallPrompt() {
         <div className="flex items-center gap-3 rounded-3xl bg-white p-3 shadow-lift ring-1 ring-black/5">
           <img src="/icons/icon-192.png" alt="" className="h-12 w-12 rounded-2xl" />
           <div className="flex-1">
-            <div className="text-sm font-semibold">FastFood ilovasini o'rnating</div>
+            <div className="text-sm font-semibold">Appetit ilovasini o'rnating</div>
             <div className="text-xs text-ink-3">Tezroq buyurtma va oflayn menyu</div>
           </div>
           <button className="btn-icon h-8 w-8 text-ink-3 hover:bg-surface" onClick={dismiss} aria-label="Yopish">

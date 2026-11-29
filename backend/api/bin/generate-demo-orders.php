@@ -8,17 +8,17 @@ declare(strict_types=1);
 
 mt_srand(20261127);
 
-$products = [ // id => [name, price, image]
-    1 => ['Double Patty Burger', 52000], 2 => ['Cheeseburger', 36000], 3 => ['Grilled Chicken Burger', 39000],
-    4 => ['BBQ Bacon Burger', 48000], 5 => ['Lavash klassik', 34000], 6 => ['Tovuqli lavash', 31000],
-    7 => ['Pishloqli lavash', 38000], 8 => ['Pepperoni', 69000], 9 => ['Margarita', 59000],
-    10 => ['Go\'shtli pizza', 79000], 11 => ['Klassik hot-dog', 22000], 12 => ['Hot-dog XL', 29000],
-    13 => ['Kartoshka fri', 16000], 14 => ['Nagetslar (9 dona)', 27000], 15 => ['Piyoz halqalari', 18000],
-    16 => ['Coca-Cola 0.5 L', 9000], 17 => ['Apelsin sharbati', 18000], 18 => ['Shokoladli milkshake', 24000],
-    22 => ['Burger kombo', 55000], 23 => ['Do\'stlar kombosi', 239000],
+$products = [ // id => [name, price]
+    1 => ['Classic Philly Cheesesteak', 58000], 2 => ['Chicken Cheesesteak', 52000], 3 => ['Spicy Jalapeño Cheesesteak', 59000],
+    4 => ['Double Patty Burger', 52000], 5 => ['Smash Burger', 45000], 6 => ['Cheeseburger', 36000],
+    7 => ['Grilled Chicken Burger', 39000], 8 => ['BBQ Bacon Burger', 48000], 9 => ['Klassik hot-dog', 22000],
+    10 => ['Hot-dog XL', 29000], 11 => ['Kartoshka fri', 16000], 12 => ['Nagetslar (9 dona)', 27000],
+    13 => ['Tovuq qanotchalari (6 dona)', 32000], 14 => ['Piyoz halqalari', 18000], 15 => ['Coca-Cola 0.5 L', 9000],
+    16 => ['Apelsin sharbati', 18000], 17 => ['Shokoladli milkshake', 24000], 18 => ['Pishloqli sous', 5000],
+    21 => ['Cheesesteak kombo', 75000], 22 => ['Burger kombo', 55000], 23 => ['Do\'stlar kombosi', 269000],
 ];
-$weights = [1 => 9, 2 => 8, 3 => 5, 4 => 4, 5 => 12, 6 => 9, 7 => 4, 8 => 5, 9 => 3, 10 => 3, 11 => 4, 12 => 3,
-    13 => 14, 14 => 7, 15 => 3, 16 => 15, 17 => 4, 18 => 5, 22 => 8, 23 => 2];
+$weights = [1 => 16, 2 => 9, 3 => 5, 4 => 8, 5 => 7, 6 => 7, 7 => 4, 8 => 3, 9 => 3, 10 => 2,
+    11 => 15, 12 => 5, 13 => 6, 14 => 3, 15 => 14, 16 => 3, 17 => 5, 18 => 6, 21 => 10, 22 => 6, 23 => 2];
 $names = ['Aziza Karimova', 'Jasur Toshmatov', 'Madina Yusupova', 'Sardor Aliyev', 'Bekzod Rahimov', 'Dilnoza Ergasheva',
     'Otabek Nurmatov', 'Kamola Saidova', 'Javohir Qodirov', 'Nilufar Xasanova', 'Shoxrux Umarov', 'Malika Abdullayeva'];
 $userPhones = [1 => '+998901234567', 2 => '+998935551122', 3 => '+998977778899', 4 => '+998946667788'];

@@ -1,6 +1,6 @@
-# FastFood — onlayn buyurtma platformasi
+# Appetit — Cheesesteak & Burgers
 
-Fast food restorani uchun to'liq ishlaydigan veb-platforma: mijozlar sayti (PWA), alohida admin panel, PHP REST API va MySQL baza. Oddiy **shared hosting**da ishlaydi — doimiy ishlaydigan Node.js server talab qilinmaydi.
+**Appetit** (Cheesesteak & Burgers) restorani uchun to'liq ishlaydigan veb-platforma: mijozlar sayti (PWA), alohida admin panel, PHP REST API va MySQL baza. Oddiy **shared hosting**da ishlaydi — doimiy ishlaydigan Node.js server talab qilinmaydi.
 
 | Qism | Texnologiya |
 |---|---|
@@ -16,7 +16,7 @@ Fast food restorani uchun to'liq ishlaydigan veb-platforma: mijozlar sayti (PWA)
 
 **Mijozlar uchun**
 - Bosh sahifa: hero, kategoriyalar, aksiyalar, mashhur, chegirmadagi va eng ko'p sotilgan taomlar, restoran haqida.
-- Menyu: 8 kategoriya, qidiruv, saralash.
+- Menyu: 7 kategoriya (Cheesesteak, Burger, Hot-dog, Fri va snacks, Ichimliklar, Souslar, Kombo), qidiruv, saralash.
 - Mahsulot sahifasi: tarkib, hajm, qo'shimcha ingredientlar, sous, miqdor, yakuniy narx avtomatik hisoblanadi.
 - Savatcha: miqdor, o'chirish, promo-kod, yetkazish narxi, bonus bilan to'lash, bepul yetkazishgacha qolgan summa.
 - Buyurtma: ism/telefon, xaritadan manzil (qidiruv, "mening joylashuvim"), yetkazish yoki olib ketish, to'lov turi.
@@ -104,7 +104,7 @@ build-deploy.sh       hostingga yuklash uchun tayyor papka yaratadi
 
 5. **Huquqlar:** `api/uploads/` papkasiga yozish huquqi bering (odatda 755).
 
-6. **Admin:** `https://saytingiz/admin` → `admin@fastfood.uz` / `Admin12345`.
+6. **Admin:** `https://saytingiz/admin` → `admin@appetit.uz` / `Admin12345`.
    **Darhol** Sozlamalar → "Mening parolim" orqali parolni o'zgartiring.
 
 7. Sozlamalarda restoran koordinatalari, telefon, ish vaqti va yetkazish narxlarini kiriting.
@@ -120,7 +120,7 @@ Loyiha Vercel'da ham ishlaydi: frontend statik, PHP API esa `vercel-php` runtime
 
 1. Vercel → loyiha → **Storage** → **Create Database** → **Neon** → loyihaga ulang. Vercel `DATABASE_URL` / `DATABASE_URL_UNPOOLED` o'zgaruvchilarini avtomatik qo'shadi.
 2. **Redeploy** qiling. Birinchi so'rovda jadvallar, menyu va (agar `DEMO_DATA=1` bo'lsa) demo buyurtmalar avtomatik yaratiladi.
-3. Admin: `/admin` → `admin@fastfood.uz` / `Admin12345` — parolni darhol o'zgartiring.
+3. Admin: `/admin` → `admin@appetit.uz` / `Admin12345` — parolni darhol o'zgartiring.
 
 Muhit o'zgaruvchilari (Settings → Environment Variables):
 
@@ -132,6 +132,7 @@ Muhit o'zgaruvchilari (Settings → Environment Variables):
 | `CLICK_SERVICE_ID`, `CLICK_MERCHANT_ID`, `CLICK_MERCHANT_USER_ID`, `CLICK_SECRET_KEY` | Click ulash |
 | `PAYME_MERCHANT_ID`, `PAYME_KEY`, `PAYME_TEST_MODE` | Payme ulash |
 | `AUTO_INSTALL` | `0` — avtomatik o'rnatishni o'chirish |
+| `SEED_VERSION` | Qiymati o'zgartirilsa, baza **bir marta** demo holatga qaytariladi (barcha buyurtma va mijozlar o'chadi!). Faqat ataylab ishlating. |
 
 Vercel'da fayl tizimi doimiy emas, shuning uchun admin yuklagan rasmlar bazada saqlanadi va `/api/media/...` orqali beriladi.
 
@@ -172,7 +173,7 @@ cd frontend && npm install && npm run dev    # http://localhost:5173  (/api avto
 ```
 
 Demo hisoblar:
-- Admin: `admin@fastfood.uz` / `Admin12345`
+- Admin: `admin@appetit.uz` / `Admin12345`
 - Mijoz: `+998 90 123 45 67` / `Demo12345` (12 500 bonus bilan)
 - Promo-kodlar: `SALOM20` (20%, 50 000 so'mdan, har mijozga 1 marta), `BEPUL` (bepul yetkazish), `KOMBO10` (10 000 so'm)
 
@@ -187,6 +188,10 @@ cd frontend && npm run typecheck
 Demo buyurtmalarni qayta yaratish: `php backend/api/bin/generate-demo-orders.php > database/demo_orders.sql`
 
 ---
+
+## Brend
+
+Logo `frontend/src/components/Brand.tsx` da matn sifatida chiziladi (Fredoka shrifti, `#DB2B1C` qizil, `#151515` qora) — har qanday o'lchamda tiniq. PWA ikonkalari, favicon va OG-rasm: `frontend/public/icons/`. Ranglar: `frontend/tailwind.config.js` (`brand`, `ink`).
 
 ## Real mahsulotlarni qo'shish
 

@@ -72,6 +72,7 @@ final class EnvConfig
             'trust_proxy' => true,
             'auto_install' => self::env('AUTO_INSTALL') !== '0',
             'demo_data' => self::env('DEMO_DATA') === '1',
+            'seed_version' => self::env('SEED_VERSION'),
             'auth' => ['user_token_ttl_days' => 60, 'admin_token_ttl_hours' => 12, 'max_login_attempts' => 5],
             'uploads' => ['max_size_mb' => 4, 'driver' => self::env('UPLOAD_DRIVER') ?? 'db'],
             'payments' => [

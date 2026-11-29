@@ -6,7 +6,7 @@ check() { if echo "$2" | grep -q "$3"; then echo "✔ $1"; else echo "✘ $1 →
 check "health"            "$(curl -s $B/health)" '"ok":true'
 check "config"            "$(curl -s $B/config)" '"payments"'
 check "products"          "$(curl -s "$B/products?category=burger")" '"slug"'
-check "quote ignores client price" "$(curl -s -XPOST $B/cart/quote -H "$J" -d '{"items":[{"product_id":2,"quantity":1,"price":1}],"order_type":"pickup"}')" '"subtotal":36000'
+check "quote ignores client price" "$(curl -s -XPOST $B/cart/quote -H "$J" -d '{"items":[{"product_id":6,"quantity":1,"price":1}],"order_type":"pickup"}')" '"subtotal":36000'
 check "qty validation"    "$(curl -s -XPOST $B/cart/quote -H "$J" -d '{"items":[{"product_id":2,"quantity":0}]}')" 'error'
 check "fake payment refused" "$(curl -s -XPOST $B/orders -H "$J" -d '{"customer_name":"Test","customer_phone":"901110000","order_type":"pickup","payment_method":"payme","items":[{"product_id":2,"quantity":1}]}')" 'payment_unavailable\|closed'
 check "admin protected"   "$(curl -s $B/admin/dashboard)" 'Admin sifatida kiring'

@@ -4,17 +4,11 @@ import { cn, money } from '../lib/format';
 import { cartCount, cartEstimate, useAddress, useAuth, useCart, useConfig } from '../store';
 import AddressPicker from './AddressPicker';
 import Icon, { type IconName } from './Icon';
+import { BrandLink } from './Brand';
 import { InstallPrompt, OfflineBanner } from '../pwa/Pwa';
 
-export function Logo({ light = false }: { light?: boolean }) {
-  return (
-    <Link to="/" className="flex items-center gap-2.5" aria-label="FastFood — bosh sahifa">
-      <img src="/icons/logo.svg" alt="" width={36} height={36} className="h-9 w-9" />
-      <span className={cn('text-lg font-bold tracking-tight', light ? 'text-white' : 'text-ink')}>
-        Fast<span className="text-brand-600">Food</span>
-      </span>
-    </Link>
-  );
+export function Logo({ light = true }: { light?: boolean }) {
+  return <BrandLink className={cn('text-[40px]', !light && '[&_.text-white]:text-ink')} />;
 }
 
 function AddressChip({ compact = false }: { compact?: boolean }) {
@@ -24,17 +18,17 @@ function AddressChip({ compact = false }: { compact?: boolean }) {
       onClick={openPicker}
       className={cn(
         'flex min-w-0 items-center gap-2 rounded-full text-left transition',
-        compact ? 'bg-brand-600 px-3.5 py-2 text-white shadow-brand' : 'bg-surface px-4 py-2.5 hover:bg-surface-2'
+        compact ? 'bg-brand-600 px-3.5 py-2 text-white shadow-brand' : 'bg-white/10 px-4 py-2.5 text-white ring-1 ring-white/10 hover:bg-white/15'
       )}
     >
       <Icon name="pin" size={16} className={compact ? '' : 'text-brand-600'} />
       <span className="min-w-0">
-        {!compact && <span className="block text-[10px] font-medium uppercase tracking-wide text-ink-4">Yetkazib berish</span>}
+        {!compact && <span className="block text-[10px] font-medium uppercase tracking-wide text-white/50">Yetkazib berish</span>}
         <span className={cn('block truncate font-medium', compact ? 'max-w-[11rem] text-xs' : 'max-w-[15rem] text-sm')}>
           {current?.address || 'Manzilni tanlang'}
         </span>
       </span>
-      {!compact && <Icon name="down" size={16} className="text-ink-3" />}
+      {!compact && <Icon name="down" size={16} className="text-white/60" />}
     </button>
   );
 }
@@ -48,8 +42,8 @@ function SearchBox() {
   };
   return (
     <form onSubmit={submit} className="relative w-full max-w-xs" role="search">
-      <Icon name="search" size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-3" />
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Taom qidirish..." className="input rounded-full py-2.5 pl-11" aria-label="Taom qidirish" />
+      <Icon name="search" size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/50" />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Taom qidirish..." className="input rounded-full bg-white/10 py-2.5 pl-11 text-white placeholder:text-white/40 focus:bg-white/15 focus:ring-white/40" aria-label="Taom qidirish" />
     </form>
   );
 }
@@ -75,22 +69,20 @@ function Header() {
   }, [lastAddedAt]);
 
   const navCls = ({ isActive }: { isActive: boolean }) =>
-    cn('whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition', isActive ? 'bg-ink text-white' : 'text-ink-2 hover:bg-surface');
+    cn('whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition', isActive ? 'bg-white text-ink' : 'text-white/75 hover:bg-white/10 hover:text-white');
 
   return (
-    <header className={cn('sticky top-0 z-[700] bg-white/90 backdrop-blur-xl pt-safe transition-shadow', scrolled && 'shadow-[0_1px_0_rgba(0,0,0,.06)]')}>
+    <header className={cn('sticky top-0 z-[700] bg-ink/95 text-white backdrop-blur-xl pt-safe transition-shadow', scrolled && 'shadow-[0_8px_24px_-12px_rgba(0,0,0,.5)]')}>
       {/* mobile */}
       <div className="container-x flex h-16 items-center justify-between gap-3 md:hidden">
-        <Link to="/" aria-label="Bosh sahifa">
-          <img src="/icons/logo.svg" alt="FastFood" className="h-9 w-9" />
-        </Link>
+        <BrandLink tagline={false} className="text-[28px]" />
         <AddressChip compact />
-        <Link to={user ? '/account' : '/login'} className="btn-icon bg-surface" aria-label="Profil">
+        <Link to={user ? '/account' : '/login'} className="btn-icon bg-white/10 text-white" aria-label="Profil">
           {user ? <span className="text-sm font-semibold">{user.name.charAt(0).toUpperCase()}</span> : <Icon name="user" size={20} />}
         </Link>
       </div>
       {/* desktop */}
-      <div className="container-x hidden h-20 items-center gap-6 md:flex">
+      <div className="container-x hidden h-[84px] items-center gap-6 md:flex">
         <Logo />
         <nav className="flex items-center gap-1" aria-label="Asosiy">
           <NavLink to="/" end className={navCls}>Bosh sahifa</NavLink>
@@ -102,15 +94,15 @@ function Header() {
           <div className="hidden lg:block">
             <SearchBox />
           </div>
-          <Link to={user ? '/account' : '/login'} className="btn-ghost rounded-full px-4 py-2.5">
+          <Link to={user ? '/account' : '/login'} className="btn rounded-full bg-white/10 px-4 py-2.5 text-white ring-1 ring-white/10 hover:bg-white/15">
             <Icon name="user" size={18} />
             <span className="max-w-[8rem] truncate">{user ? user.name.split(' ')[0] : 'Kirish'}</span>
           </Link>
-          <Link to="/cart" className={cn('btn-dark relative rounded-full px-4 py-2.5', bump && 'animate-pop')}>
+          <Link to="/cart" className={cn('btn-primary relative rounded-full px-4 py-2.5 shadow-none', bump && 'animate-pop')}>
             <Icon name="cart" size={18} />
             <span>{count > 0 ? money(cartEstimate(lines)) : 'Savatcha'}</span>
             {count > 0 && (
-              <span className="absolute -right-1 -top-1 grid h-5 min-w-[20px] place-items-center rounded-full bg-brand-600 px-1 text-[11px] font-bold text-white ring-2 ring-white">
+              <span className="absolute -right-1 -top-1 grid h-5 min-w-[20px] place-items-center rounded-full bg-white px-1 text-[11px] font-bold text-brand-700 ring-2 ring-ink">
                 {count}
               </span>
             )}
@@ -202,7 +194,7 @@ function Footer() {
           </ul>
         </div>
       </div>
-      <div className="container-x mt-10 border-t border-white/10 pt-6 text-xs text-white/40">© {new Date().getFullYear()} {config?.restaurant.name ?? 'FastFood'}. Barcha huquqlar himoyalangan.</div>
+      <div className="container-x mt-10 border-t border-white/10 pt-6 text-xs text-white/40">© {new Date().getFullYear()} {config?.restaurant.name ?? 'Appetit'}. Barcha huquqlar himoyalangan.</div>
     </footer>
   );
 }

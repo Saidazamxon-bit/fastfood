@@ -6,7 +6,7 @@ import { useToast } from '../store';
 import Icon, { type IconName } from './Icon';
 
 const CATEGORY_EMOJI: Record<string, string> = {
-  burger: '🍔', lavash: '🌯', pizza: '🍕', 'hot-dog': '🌭', snacks: '🍟', drinks: '🥤', sauces: '🥫', combo: '🍱',
+  cheesesteak: '🥪', burger: '🍔', 'hot-dog': '🌭', snacks: '🍟', drinks: '🥤', sauces: '🥫', combo: '🍱',
 };
 
 /** Image with graceful fallback (offline / broken link) */

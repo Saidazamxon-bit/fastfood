@@ -3,18 +3,18 @@ export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
-      fontFamily: { sans: ['Poppins', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'] },
+      fontFamily: { sans: ['Poppins', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'], brand: ['Fredoka', 'Poppins', 'sans-serif'] },
       colors: {
-        ink: { DEFAULT: '#0f0f10', 2: '#2a2a2e', 3: '#6b6b73', 4: '#a1a1aa' },
+        ink: { DEFAULT: '#151515', 2: '#2b2b2b', 3: '#6b6b6b', 4: '#a3a3a3' },
         surface: { DEFAULT: '#f5f5f4', 2: '#ededeb' },
-        brand: { 50: '#fff1f1', 100: '#ffe1e1', 200: '#ffc7c7', 500: '#ef3b2d', 600: '#e0261a', 700: '#bb1d13', 800: '#9a1b14' },
+        brand: { 50: '#fff2f0', 100: '#ffe1dc', 200: '#ffc5bc', 500: '#e8402f', 600: '#db2b1c', 700: '#b72213', 800: '#931c11' },
         flame: { 400: '#fb923c', 500: '#f97316' },
       },
       borderRadius: { '4xl': '2rem' },
       boxShadow: {
         card: '0 1px 2px rgba(15,15,16,.04), 0 8px 24px -12px rgba(15,15,16,.12)',
         lift: '0 2px 4px rgba(15,15,16,.06), 0 18px 40px -16px rgba(15,15,16,.25)',
-        brand: '0 10px 24px -10px rgba(224,38,26,.6)',
+        brand: '0 10px 24px -10px rgba(219,43,28,.6)',
       },
       keyframes: {
         shimmer: { '100%': { transform: 'translateX(100%)' } },
