@@ -139,7 +139,7 @@ function ProductForm({ product, categories, onSaved }: { product: AdminProduct |
         </div>
       ))}
 
-      <div className="sticky bottom-0 -mx-5 -mb-5 border-t border-black/5 bg-white p-4">
+      <div className="sticky bottom-0 -mx-5 -mb-5 border-t border-line/5 bg-card p-4">
         <button className="btn-primary w-full" disabled={busy}>{busy && <Spinner />} Saqlash</button>
       </div>
     </form>
@@ -212,9 +212,9 @@ export default function Products() {
       <div className="mb-4 flex flex-wrap gap-2">
         <div className="relative">
           <Icon name="search" size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3" />
-          <input className="input w-60 bg-white py-2.5 pl-10 shadow-card" placeholder="Qidirish" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input className="input w-60 bg-card py-2.5 pl-10 shadow-card" placeholder="Qidirish" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
-        <select className="input w-auto bg-white py-2.5 shadow-card" value={cat} onChange={(e) => setCat(Number(e.target.value))}>
+        <select className="input w-auto bg-card py-2.5 shadow-card" value={cat} onChange={(e) => setCat(Number(e.target.value))}>
           <option value={0}>Barcha kategoriyalar</option>
           {cats.data?.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
         </select>
@@ -226,7 +226,7 @@ export default function Products() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-sm">
               <thead className="bg-surface/60"><tr><th className={th}>Mahsulot</th><th className={th}>Kategoriya</th><th className={th}>Narx</th><th className={th}>Sotuvda</th><th className={th}>Menyuda</th><th className={th}></th></tr></thead>
-              <tbody className="divide-y divide-black/5">
+              <tbody className="divide-y divide-line/5">
                 {loading && !data
                   ? Array.from({ length: 6 }, (_, i) => <tr key={i}><td colSpan={6} className="p-3"><Skeleton className="h-10" /></td></tr>)
                   : data?.map((p) => (
@@ -238,7 +238,7 @@ export default function Products() {
                               <div className="font-medium">{p.name}</div>
                               <div className="flex gap-1 pt-0.5">
                                 {p.is_popular && <span className="badge bg-amber-50 text-amber-800 ring-amber-200">Mashhur</span>}
-                                {p.is_new && <span className="badge bg-ink text-white ring-ink">Yangi</span>}
+                                {p.is_new && <span className="badge bg-ink text-paper ring-ink">Yangi</span>}
                                 {p.old_price && <span className="badge bg-brand-50 text-brand-700 ring-brand-200">Chegirma</span>}
                               </div>
                             </div>

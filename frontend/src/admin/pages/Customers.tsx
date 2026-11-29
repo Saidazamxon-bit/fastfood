@@ -40,7 +40,7 @@ export default function Customers() {
         actions={
           <div className="relative">
             <Icon name="search" size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3" />
-            <input className="input w-64 bg-white py-2.5 pl-10 shadow-card" placeholder="Ism yoki telefon" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
+            <input className="input w-64 bg-card py-2.5 pl-10 shadow-card" placeholder="Ism yoki telefon" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
           </div>
         }
       />
@@ -48,7 +48,7 @@ export default function Customers() {
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[820px] text-sm">
             <thead className="bg-surface/60"><tr><th className={th}>Mijoz</th><th className={th}>Buyurtmalar</th><th className={th}>Jami xarid</th><th className={th}>Bonus</th><th className={th}>Oxirgi buyurtma</th><th className={th}></th></tr></thead>
-            <tbody className="divide-y divide-black/5">
+            <tbody className="divide-y divide-line/5">
               {loading && !data ? Array.from({ length: 6 }, (_, i) => <tr key={i}><td colSpan={6} className="p-3"><Skeleton className="h-8" /></td></tr>) : data?.data.map((c) => (
                 <tr key={c.id} className={cn(c.is_blocked && 'opacity-60')}>
                   <td className={td}>

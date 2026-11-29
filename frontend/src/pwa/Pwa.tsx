@@ -17,7 +17,7 @@ export function UpdatePrompt() {
   if (!needRefresh) return null;
   return (
     <div className="fixed inset-x-3 top-3 z-[1200] mx-auto max-w-md animate-fade-up pt-safe">
-      <div className="flex items-center gap-3 rounded-2xl bg-ink p-3 pl-4 text-white shadow-lift">
+      <div className="flex items-center gap-3 rounded-2xl bg-night p-3 pl-4 text-white shadow-lift">
         <Icon name="refresh" size={20} className="text-flame-400" />
         <div className="flex-1 text-sm">
           <div className="font-semibold">Yangi versiya mavjud</div>
@@ -48,7 +48,7 @@ export function OfflineBanner() {
   }, []);
   if (online) return null;
   return (
-    <div className="bg-amber-400 text-ink">
+    <div className="bg-amber-400 text-night">
       <div className="container-x flex items-center gap-2 py-2 text-xs font-medium">
         <Icon name="wifiOff" size={16} />
         Internet aloqasi yo'q. Menyuning saqlangan nusxasi ko'rsatilmoqda — buyurtma berish uchun internetga ulaning.
@@ -111,7 +111,7 @@ export function InstallPrompt() {
   return (
     <>
       <div className="fixed inset-x-3 bottom-24 z-[800] mx-auto max-w-md animate-fade-up md:bottom-6">
-        <div className="flex items-center gap-3 rounded-3xl bg-white p-3 shadow-lift ring-1 ring-black/5">
+        <div className="flex items-center gap-3 rounded-3xl bg-card p-3 shadow-lift ring-1 ring-line/5">
           <img src="/icons/icon-192.png" alt="" className="h-12 w-12 rounded-2xl" />
           <div className="flex-1">
             <div className="text-sm font-semibold">Appetit ilovasini o'rnating</div>

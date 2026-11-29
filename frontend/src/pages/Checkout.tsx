@@ -90,12 +90,12 @@ export default function Checkout() {
   return (
     <form onSubmit={submit} className="container-x pt-6" noValidate>
       <div className="flex items-center gap-3">
-        <Link to="/cart" className="btn-icon bg-white shadow-card" aria-label="Savatchaga qaytish"><Icon name="left" size={20} /></Link>
+        <Link to="/cart" className="btn-icon bg-card shadow-card" aria-label="Savatchaga qaytish"><Icon name="left" size={20} /></Link>
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Buyurtmani rasmiylashtirish</h1>
       </div>
 
       {closed && (
-        <div className="mt-5 flex items-center gap-3 rounded-2xl bg-ink p-4 text-sm text-white">
+        <div className="mt-5 flex items-center gap-3 rounded-2xl bg-night p-4 text-sm text-white">
           <Icon name="clock" size={20} className="text-flame-400" /> Restoran hozir yopiq — buyurtmani ish vaqtida yuborishingiz mumkin.
         </div>
       )}
@@ -103,7 +103,7 @@ export default function Checkout() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px] [&>*]:min-w-0">
         <div className="space-y-4">
           <section className="card p-5">
-            <h2 className="mb-4 flex items-center gap-2 font-semibold"><span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-xs text-white">1</span> Aloqa ma'lumotlari</h2>
+            <h2 className="mb-4 flex items-center gap-2 font-semibold"><span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-xs text-paper">1</span> Aloqa ma'lumotlari</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Ismingiz" error={errors.customer_name}>
                 <input className={cn('input', errors.customer_name && 'input-error')} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={100} />
@@ -115,7 +115,7 @@ export default function Checkout() {
           </section>
 
           <section className="card p-5">
-            <h2 className="mb-4 flex items-center gap-2 font-semibold"><span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-xs text-white">2</span> Qabul qilish usuli</h2>
+            <h2 className="mb-4 flex items-center gap-2 font-semibold"><span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-xs text-paper">2</span> Qabul qilish usuli</h2>
             <OrderTypeToggle />
             {orderType === 'delivery' ? (
               <div className="mt-4 space-y-3">
@@ -126,7 +126,7 @@ export default function Checkout() {
                         type="button"
                         key={a.id}
                         onClick={() => setAddress({ address: a.address, lat: a.lat, lng: a.lng, details: a.details ?? '' })}
-                        className={cn('chip ring-1', address?.address === a.address ? 'bg-ink text-white ring-ink' : 'bg-white ring-black/10 hover:bg-surface')}
+                        className={cn('chip ring-1', address?.address === a.address ? 'bg-ink text-paper ring-ink' : 'bg-card ring-line/10 hover:bg-surface')}
                       >
                         <Icon name="pin" size={14} /> {a.label}
                       </button>
@@ -160,7 +160,7 @@ export default function Checkout() {
           </section>
 
           <section className="card p-5">
-            <h2 className="mb-4 flex items-center gap-2 font-semibold"><span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-xs text-white">3</span> To'lov usuli</h2>
+            <h2 className="mb-4 flex items-center gap-2 font-semibold"><span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-xs text-paper">3</span> To'lov usuli</h2>
             <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="To'lov usuli">
               {PAYMENTS.map((p) => {
                 const available = config ? config.payments[p.v] : p.v === 'cash' || p.v === 'card_courier';
@@ -174,7 +174,7 @@ export default function Checkout() {
                     onClick={() => setPayment(p.v)}
                     className={cn(
                       'flex items-center gap-3 rounded-2xl p-4 text-left ring-1 transition disabled:cursor-not-allowed disabled:opacity-50',
-                      payment === p.v ? 'bg-brand-50 ring-2 ring-brand-500' : 'bg-white ring-black/10 hover:bg-surface'
+                      payment === p.v ? 'bg-brand-50 ring-2 ring-brand-500' : 'bg-card ring-line/10 hover:bg-surface'
                     )}
                   >
                     <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-xl', p.v === 'click' ? 'bg-sky-500 text-white' : p.v === 'payme' ? 'bg-teal-500 text-white' : 'bg-surface text-ink')}>
@@ -198,7 +198,7 @@ export default function Checkout() {
         <aside className="lg:sticky lg:top-28 lg:self-start">
           <div className="card p-5">
             <h2 className="mb-3 font-semibold">Buyurtmangiz</h2>
-            <ul className="mb-4 space-y-2 border-b border-black/5 pb-4">
+            <ul className="mb-4 space-y-2 border-b border-line/5 pb-4">
               {(quote?.items ?? []).map((l, i) => (
                 <li key={i} className="flex justify-between gap-3 text-sm">
                   <span className="min-w-0">

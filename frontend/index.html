@@ -2,10 +2,22 @@
 <html lang="uz">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>Appetit — Cheesesteak &amp; Burgers | yetkazib berish</title>
     <meta name="description" content="Appetit — Cheesesteak &amp; Burgers. Philly cheesesteak, burger, hot-dog va kombo to'plamlarni onlayn buyurtma qiling. 30–45 daqiqada yetkazib beramiz." />
     <meta name="theme-color" content="#151515" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // apply saved theme before first paint (no white flash in night mode)
+      (function () {
+        try {
+          var m = localStorage.getItem('ff_theme') || 'system';
+          if (m === 'dark' || (m === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />

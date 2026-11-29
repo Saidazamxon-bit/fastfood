@@ -33,7 +33,7 @@ export default function Promotions() {
           </div>
           {config.delivery.free_from > 0 && (
             <div className="card flex items-center gap-4 p-5">
-              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-ink text-white"><Icon name="truck" size={22} /></div>
+              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-ink text-paper"><Icon name="truck" size={22} /></div>
               <div>
                 <div className="font-semibold">Bepul yetkazib berish</div>
                 <div className="text-sm text-ink-3">{money(config.delivery.free_from)} dan ortiq buyurtmalarga</div>

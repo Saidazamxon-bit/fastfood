@@ -49,7 +49,7 @@ function Admins() {
   return (
     <section className="card p-5 lg:col-span-2">
       <h2 className="mb-4 font-semibold">Xodimlar</h2>
-      <ul className="divide-y divide-black/5 text-sm">
+      <ul className="divide-y divide-line/5 text-sm">
         {data?.map((a) => (
           <li key={a.id} className="flex items-center gap-3 py-2.5">
             <div className="min-w-0 flex-1">
@@ -61,10 +61,10 @@ function Admins() {
         ))}
       </ul>
       <form onSubmit={add} className="mt-4 grid gap-2 rounded-2xl bg-surface p-3 sm:grid-cols-5">
-        <input className="input bg-white py-2" placeholder="Ism" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required />
-        <input className="input bg-white py-2" placeholder="Email" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} required />
-        <input className="input bg-white py-2" placeholder="Parol (10+)" type="password" minLength={10} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} required />
-        <select className="input bg-white py-2" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>
+        <input className="input bg-card py-2" placeholder="Ism" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required />
+        <input className="input bg-card py-2" placeholder="Email" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} required />
+        <input className="input bg-card py-2" placeholder="Parol (10+)" type="password" minLength={10} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} required />
+        <select className="input bg-card py-2" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>
           <option value="operator">Operator (faqat buyurtmalar)</option>
           <option value="manager">Menejer</option>
           <option value="owner">Egasi</option>
@@ -149,7 +149,7 @@ export default function Settings() {
         title="Sozlamalar"
         actions={<button type="button" className="btn-primary" onClick={save} disabled={busy}>{busy ? <Spinner /> : <Icon name="check" size={16} />} Saqlash</button>}
       />
-      <div className="mb-4 flex flex-wrap items-center gap-4 rounded-3xl bg-ink p-5 text-white">
+      <div className="mb-4 flex flex-wrap items-center gap-4 rounded-3xl bg-night p-5 text-white">
         <span className={cn('h-3 w-3 rounded-full', data.is_open ? 'bg-emerald-400' : 'bg-brand-500')} />
         <div className="flex-1">
           <div className="font-semibold">{data.is_open ? 'Restoran ochiq — buyurtmalar qabul qilinmoqda' : 'Restoran yopiq — buyurtmalar qabul qilinmaydi'}</div>
@@ -224,9 +224,9 @@ export default function Settings() {
           <section className="card p-5">
             <h2 className="mb-3 font-semibold">Onlayn to'lov</h2>
             {(['click', 'payme'] as const).map((p) => (
-              <div key={p} className="flex items-center justify-between border-b border-black/5 py-2.5 text-sm last:border-0">
+              <div key={p} className="flex items-center justify-between border-b border-line/5 py-2.5 text-sm last:border-0">
                 <span className="font-medium capitalize">{p}</span>
-                <span className={cn('badge', data.payments[p] ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-surface text-ink-3 ring-black/10')}>{data.payments[p] ? 'Ulangan' : 'Ulanmagan'}</span>
+                <span className={cn('badge', data.payments[p] ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-surface text-ink-3 ring-line/10')}>{data.payments[p] ? 'Ulangan' : 'Ulanmagan'}</span>
               </div>
             ))}
             <p className="mt-3 text-xs leading-relaxed text-ink-3">

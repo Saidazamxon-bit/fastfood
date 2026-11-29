@@ -17,7 +17,7 @@ function OptionRow({ o, selected, onClick, type }: { o: ProductOption; selected:
       onClick={onClick}
       className={cn(
         'flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm ring-1 transition',
-        selected ? 'bg-brand-50 ring-brand-500' : 'bg-white ring-black/10 hover:bg-surface'
+        selected ? 'bg-brand-50 ring-brand-500' : 'bg-card ring-line/10 hover:bg-surface'
       )}
     >
       <span
@@ -27,7 +27,7 @@ function OptionRow({ o, selected, onClick, type }: { o: ProductOption; selected:
           selected ? 'border-brand-600 bg-brand-600 text-white' : 'border-ink-4'
         )}
       >
-        {selected && (type === 'radio' ? <span className="h-2 w-2 rounded-full bg-white" /> : <Icon name="check" size={12} strokeWidth={3} />)}
+        {selected && (type === 'radio' ? <span className="h-2 w-2 rounded-full bg-card" /> : <Icon name="check" size={12} strokeWidth={3} />)}
       </span>
       <span className="flex-1 font-medium">{o.name}</span>
       <span className={cn('tabular-nums', o.price ? 'text-ink' : 'text-ink-4')}>{o.price ? `+${money(o.price)}` : 'Bepul'}</span>
@@ -111,7 +111,7 @@ export default function Product() {
               <FavButton productId={p.id} />
             </div>
             <FoodImage src={p.image} alt={p.name} width={1000} eager category={p.category_slug} className="relative mx-auto aspect-square w-[86%] rounded-full md:w-full md:rounded-none" />
-            {discount > 0 && <span className="badge absolute left-4 top-16 bg-white text-brand-700 ring-white md:top-4">-{discount}%</span>}
+            {discount > 0 && <span className="badge absolute left-4 top-16 bg-card text-brand-700 ring-card md:top-4">-{discount}%</span>}
           </div>
         </div>
 
@@ -133,7 +133,7 @@ export default function Product() {
               </div>
             </div>
             <div className="hidden md:block">
-              <FavButton productId={p.id} className="bg-white shadow-card" />
+              <FavButton productId={p.id} className="bg-card shadow-card" />
             </div>
           </div>
 
@@ -145,8 +145,8 @@ export default function Product() {
           {p.description && <p className="mt-4 text-sm leading-relaxed text-ink-3">{p.description}</p>}
 
           <div className="mt-4 flex flex-wrap gap-2 text-xs text-ink-3">
-            {p.weight && <span className="rounded-full bg-white px-3 py-1.5 ring-1 ring-black/5">{p.weight}</span>}
-            {p.calories && <span className="rounded-full bg-white px-3 py-1.5 ring-1 ring-black/5">{p.calories} kkal</span>}
+            {p.weight && <span className="rounded-full bg-card px-3 py-1.5 ring-1 ring-line/5">{p.weight}</span>}
+            {p.calories && <span className="rounded-full bg-card px-3 py-1.5 ring-1 ring-line/5">{p.calories} kkal</span>}
           </div>
 
           {p.ingredients.length > 0 && (
@@ -154,7 +154,7 @@ export default function Product() {
               <h2 className="mb-3 text-base font-semibold">Tarkibi</h2>
               <div className="flex flex-wrap gap-2">
                 {p.ingredients.map((i) => (
-                  <span key={i} className="rounded-xl bg-white px-3 py-2 text-xs font-medium shadow-card">{i}</span>
+                  <span key={i} className="rounded-xl bg-card px-3 py-2 text-xs font-medium shadow-card">{i}</span>
                 ))}
               </div>
             </section>
@@ -163,14 +163,14 @@ export default function Product() {
           {p.options.size.length > 0 && (
             <section className="mt-6">
               <h2 className="mb-3 text-base font-semibold">Hajmi</h2>
-              <div className="grid grid-cols-2 gap-2 rounded-2xl bg-white p-1.5 shadow-card sm:grid-cols-3" role="radiogroup" aria-label="Hajm">
+              <div className="grid grid-cols-2 gap-2 rounded-2xl bg-card p-1.5 shadow-card sm:grid-cols-3" role="radiogroup" aria-label="Hajm">
                 {p.options.size.map((o) => (
                   <button
                     key={o.id}
                     role="radio"
                     aria-checked={sizeId === o.id}
                     onClick={() => setSizeId(o.id)}
-                    className={cn('rounded-xl px-3 py-2.5 text-sm font-medium transition', sizeId === o.id ? 'bg-ink text-white' : 'text-ink-2 hover:bg-surface')}
+                    className={cn('rounded-xl px-3 py-2.5 text-sm font-medium transition', sizeId === o.id ? 'bg-ink text-paper' : 'text-ink-2 hover:bg-surface')}
                   >
                     {o.name}
                     {o.price > 0 && <span className={cn('block text-[11px]', sizeId === o.id ? 'text-white/60' : 'text-ink-4')}>+{money(o.price)}</span>}
@@ -203,7 +203,7 @@ export default function Product() {
           )}
 
           {/* add to cart bar: sticky on mobile, inline on desktop */}
-          <div className="fixed inset-x-0 bottom-0 z-[650] border-t border-black/5 bg-white/95 px-4 pb-safe pt-3 backdrop-blur-xl md:static md:mt-8 md:rounded-3xl md:border-0 md:p-4 md:shadow-card">
+          <div className="fixed inset-x-0 bottom-0 z-[650] border-t border-line/5 bg-card/95 px-4 pb-safe pt-3 backdrop-blur-xl md:static md:mt-8 md:rounded-3xl md:border-0 md:p-4 md:shadow-card">
             <div className="mx-auto flex max-w-7xl items-center gap-3 pb-3 md:pb-0">
               <QtyStepper value={qty} onChange={(v) => setQty(Math.max(1, v))} />
               <button className="btn-primary flex-1 py-3.5 text-base" disabled={!p.is_available} onClick={addToCart}>

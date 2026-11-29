@@ -15,7 +15,7 @@ export function OrderTypeToggle() {
     { v: 'pickup' as const, label: 'Olib ketish', icon: 'bag' as const, enabled: config?.delivery.pickup_enabled ?? true },
   ];
   return (
-    <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-white p-1.5 shadow-card" role="radiogroup" aria-label="Buyurtma turi">
+    <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-card p-1.5 shadow-card" role="radiogroup" aria-label="Buyurtma turi">
       {opts.map((o) => (
         <button
           key={o.v}
@@ -23,7 +23,7 @@ export function OrderTypeToggle() {
           aria-checked={orderType === o.v}
           disabled={!o.enabled}
           onClick={() => setOrderType(o.v)}
-          className={cn('flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium transition disabled:opacity-40', orderType === o.v ? 'bg-ink text-white' : 'text-ink-2 hover:bg-surface')}
+          className={cn('flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium transition disabled:opacity-40', orderType === o.v ? 'bg-ink text-paper' : 'text-ink-2 hover:bg-surface')}
         >
           <Icon name={o.icon} size={18} /> {o.label}
         </button>
@@ -57,7 +57,7 @@ export function Summary({ quote, loading }: { quote: Quote | null; loading: bool
           quote.delivery_fee === 0 ? '[&>span:last-child]:text-emerald-600' : ''
         )}
       {quote.bonus_used > 0 && row('Bonus bilan', `−${money(quote.bonus_used)}`, '[&>span:last-child]:text-emerald-600')}
-      <div className="mt-2 flex items-end justify-between border-t border-dashed border-black/10 pt-3">
+      <div className="mt-2 flex items-end justify-between border-t border-dashed border-line/10 pt-3">
         <span className="font-semibold">Jami</span>
         <span className="text-xl font-bold tabular-nums">{money(quote.total)}</span>
       </div>
@@ -109,7 +109,7 @@ export default function Cart() {
           {lines.map((l, i) => {
             const ql = quote?.items[i];
             return (
-              <div key={l.key} className="flex gap-4 rounded-3xl bg-white p-3 shadow-card animate-fade-up">
+              <div key={l.key} className="flex gap-4 rounded-3xl bg-card p-3 shadow-card animate-fade-up">
                 <Link to={`/product/${l.slug}`} className="shrink-0">
                   <FoodImage src={l.image} alt={l.name} width={200} className="h-24 w-24 rounded-2xl" />
                 </Link>
@@ -138,7 +138,7 @@ export default function Cart() {
           })}
 
           {/* promo */}
-          <div className="rounded-3xl bg-white p-4 shadow-card">
+          <div className="rounded-3xl bg-card p-4 shadow-card">
             <form
               className="flex gap-2"
               onSubmit={(e) => {
@@ -164,7 +164,7 @@ export default function Cart() {
         <aside className="space-y-3 lg:sticky lg:top-28 lg:self-start">
           <OrderTypeToggle />
           {orderType === 'delivery' && (
-            <button onClick={openPicker} className="flex w-full items-center gap-3 rounded-3xl bg-white p-4 text-left shadow-card transition hover:shadow-lift">
+            <button onClick={openPicker} className="flex w-full items-center gap-3 rounded-3xl bg-card p-4 text-left shadow-card transition hover:shadow-lift">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600"><Icon name="pin" size={20} /></span>
               <span className="min-w-0 flex-1">
                 <span className="block text-xs text-ink-3">Yetkazib berish manzili</span>
@@ -174,8 +174,8 @@ export default function Cart() {
             </button>
           )}
           {orderType === 'pickup' && config && (
-            <div className="flex items-center gap-3 rounded-3xl bg-white p-4 shadow-card">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-ink text-white"><Icon name="store" size={20} /></span>
+            <div className="flex items-center gap-3 rounded-3xl bg-card p-4 shadow-card">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-ink text-paper"><Icon name="store" size={20} /></span>
               <span className="text-sm">
                 <span className="block text-xs text-ink-3">Olib ketish manzili</span>
                 <span className="font-medium">{config.restaurant.address}</span>
@@ -184,7 +184,7 @@ export default function Cart() {
           )}
 
           {user && (quote?.bonus_available ?? 0) > 0 && (
-            <label className="flex cursor-pointer items-center gap-3 rounded-3xl bg-white p-4 shadow-card">
+            <label className="flex cursor-pointer items-center gap-3 rounded-3xl bg-card p-4 shadow-card">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-amber-50 text-amber-600"><Icon name="gift" size={20} /></span>
               <span className="flex-1 text-sm">
                 <span className="block font-medium">Bonus bilan to'lash</span>
@@ -196,7 +196,7 @@ export default function Cart() {
           )}
 
           {freeLeft > 0 && (
-            <div className="rounded-3xl bg-ink p-4 text-white">
+            <div className="rounded-3xl bg-night p-4 text-white">
               <div className="flex items-center gap-2 text-sm"><Icon name="truck" size={18} className="text-flame-400" /> Bepul yetkazish uchun yana <b>{money(freeLeft)}</b></div>
               <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/15">
                 <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${Math.min(100, ((quote!.subtotal - quote!.discount) / quote!.free_delivery_from) * 100)}%` }} />
@@ -204,7 +204,7 @@ export default function Cart() {
             </div>
           )}
 
-          <div className="rounded-3xl bg-white p-5 shadow-card">
+          <div className="rounded-3xl bg-card p-5 shadow-card">
             {error ? (
               <div className="text-sm text-brand-700">
                 <p className="font-medium">{error.message}</p>

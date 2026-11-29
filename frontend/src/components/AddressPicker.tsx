@@ -163,7 +163,7 @@ export function AddressPickerBody({ initial, onConfirm }: { initial: DeliveryAdd
         {!mapFailed && (
           <div className="pointer-events-none absolute left-1/2 top-1/2 z-[500] -translate-x-1/2 -translate-y-full">
             <div className="flex flex-col items-center">
-              <div className="grid h-11 w-11 place-items-center rounded-full bg-brand-600 text-white shadow-brand ring-4 ring-white">
+              <div className="grid h-11 w-11 place-items-center rounded-full bg-brand-600 text-white shadow-brand ring-4 ring-card">
                 <Icon name="pin" size={22} />
               </div>
               <div className="h-3 w-0.5 bg-ink" />
@@ -177,12 +177,12 @@ export function AddressPickerBody({ initial, onConfirm }: { initial: DeliveryAdd
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Ko'cha yoki mo'ljalni qidiring"
-              className="input bg-white pl-11 shadow-card"
+              className="input bg-card pl-11 shadow-card"
               aria-label="Manzilni qidirish"
             />
           </div>
           {results.length > 0 && (
-            <ul className="mt-2 overflow-hidden rounded-2xl bg-white shadow-lift">
+            <ul className="mt-2 overflow-hidden rounded-2xl bg-card shadow-lift">
               {results.map((r) => (
                 <li key={r.lat + r.lon}>
                   <button
@@ -204,7 +204,7 @@ export function AddressPickerBody({ initial, onConfirm }: { initial: DeliveryAdd
         </div>
         <button
           onClick={locate}
-          className="btn absolute bottom-3 left-3 z-[600] rounded-full bg-white px-4 py-2.5 text-xs shadow-card hover:bg-surface"
+          className="btn absolute bottom-3 left-3 z-[600] rounded-full bg-card px-4 py-2.5 text-xs shadow-card hover:bg-surface"
         >
           {locating ? <Spinner /> : <Icon name="locate" size={16} />} Mening joylashuvim
         </button>

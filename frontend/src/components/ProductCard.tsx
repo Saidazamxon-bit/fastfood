@@ -45,7 +45,7 @@ export function FavButton({ productId, className }: { productId: number; classNa
         }
         toggle(productId).catch(() => toast("Saqlab bo'lmadi", 'error'));
       }}
-      className={cn('btn-icon h-9 w-9 bg-white/90 backdrop-blur hover:bg-white', active ? 'text-brand-600' : 'text-ink-3', className)}
+      className={cn('btn-icon h-9 w-9 bg-card/90 backdrop-blur hover:bg-card', active ? 'text-brand-600' : 'text-ink-3', className)}
     >
       <Icon name="heart" size={18} filled={active} className={active ? 'animate-pop' : ''} />
     </button>
@@ -60,7 +60,7 @@ export default function ProductCard({ product: p, priority, vertical }: { produc
     <Link
       to={`/product/${p.slug}`}
       className={cn(
-        'group relative flex rounded-3xl bg-white shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lift',
+        'group relative flex rounded-3xl bg-card shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lift',
         vertical ? 'h-full flex-col' : 'gap-4 p-3 sm:flex-col sm:gap-0 sm:p-0',
         !p.is_available && 'opacity-70'
       )}
@@ -79,7 +79,7 @@ export default function ProductCard({ product: p, priority, vertical }: { produc
         />
         <div className="absolute left-2 top-2 flex flex-col gap-1 sm:left-3 sm:top-3">
           {discount > 0 && <span className="badge bg-brand-600 text-white ring-brand-600">-{discount}%</span>}
-          {p.is_new && <span className="badge bg-ink text-white ring-ink">Yangi</span>}
+          {p.is_new && <span className="badge bg-ink text-paper ring-ink">Yangi</span>}
         </div>
         <FavButton productId={p.id} className={cn('absolute right-2 top-2 sm:right-3 sm:top-3', vertical ? 'right-3 top-3' : 'hidden sm:inline-grid')} />
       </div>
@@ -122,7 +122,7 @@ export default function ProductCard({ product: p, priority, vertical }: { produc
 
 export function ProductCardSkeleton() {
   return (
-    <div className="flex gap-4 rounded-3xl bg-white p-3 shadow-card sm:flex-col sm:gap-0 sm:p-0">
+    <div className="flex gap-4 rounded-3xl bg-card p-3 shadow-card sm:flex-col sm:gap-0 sm:p-0">
       <Skeleton className="aspect-square w-32 shrink-0 sm:aspect-[4/3] sm:w-full sm:rounded-b-none sm:rounded-t-3xl" />
       <div className="flex flex-1 flex-col gap-2 py-1 sm:p-4">
         <Skeleton className="h-4 w-3/4" />

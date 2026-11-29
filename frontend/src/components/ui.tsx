@@ -49,7 +49,7 @@ export function QtyStepper({ value, onChange, min = 1, max = 50, size = 'md', da
   const btn = cn(
     'grid place-items-center rounded-full transition active:scale-90 disabled:opacity-40',
     size === 'sm' ? 'h-7 w-7' : 'h-9 w-9',
-    dark ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-white text-ink shadow-sm ring-1 ring-black/5 hover:bg-surface'
+    dark ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-card text-ink shadow-sm ring-1 ring-line/5 hover:bg-surface'
   );
   return (
     <div className={cn('inline-flex items-center gap-1 rounded-full p-1', dark ? 'bg-white/10' : 'bg-surface')}>
@@ -81,10 +81,10 @@ export function Sheet({ open, onClose, title, children, wide }: { open: boolean;
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-[1000] flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 bg-ink/50 backdrop-blur-[2px] animate-fade-up" onClick={onClose} />
-      <div className={cn('relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-4xl bg-white shadow-lift animate-slide-up sm:rounded-4xl', wide ? 'sm:max-w-3xl' : 'sm:max-w-lg')}>
+      <div className="absolute inset-0 bg-night/50 backdrop-blur-[2px] animate-fade-up" onClick={onClose} />
+      <div className={cn('relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-4xl bg-card shadow-lift animate-slide-up sm:rounded-4xl', wide ? 'sm:max-w-3xl' : 'sm:max-w-lg')}>
         {title !== undefined && (
-          <div className="flex items-center justify-between gap-4 border-b border-black/5 px-5 py-4">
+          <div className="flex items-center justify-between gap-4 border-b border-line/5 px-5 py-4">
             <h2 className="text-lg font-semibold">{title}</h2>
             <button onClick={onClose} className="btn-icon bg-surface hover:bg-surface-2" aria-label="Yopish">
               <Icon name="x" size={18} />
@@ -101,7 +101,7 @@ export function Sheet({ open, onClose, title, children, wide }: { open: boolean;
 export function EmptyState({ icon, title, text, action }: { icon: IconName; title: string; text?: string; action?: ReactNode }) {
   return (
     <div className="mx-auto flex max-w-sm flex-col items-center px-6 py-16 text-center animate-fade-up">
-      <div className="mb-5 grid h-20 w-20 place-items-center rounded-full bg-white shadow-card">
+      <div className="mb-5 grid h-20 w-20 place-items-center rounded-full bg-card shadow-card">
         <Icon name={icon} size={34} className="text-brand-600" />
       </div>
       <h3 className="text-lg font-semibold">{title}</h3>
@@ -135,7 +135,7 @@ export function Toaster() {
           key={t.id}
           className={cn(
             'pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium shadow-lift animate-fade-up',
-            t.tone === 'error' ? 'bg-brand-600 text-white' : 'bg-ink text-white'
+            t.tone === 'error' ? 'bg-brand-600 text-white' : 'bg-night text-white'
           )}
         >
           {t.tone === 'success' && <Icon name="check" size={18} className="text-emerald-400" />}

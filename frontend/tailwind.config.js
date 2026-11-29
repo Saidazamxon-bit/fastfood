@@ -1,12 +1,18 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       fontFamily: { sans: ['Poppins', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'], brand: ['Fredoka', 'Poppins', 'sans-serif'] },
       colors: {
-        ink: { DEFAULT: '#151515', 2: '#2b2b2b', 3: '#6b6b6b', 4: '#a3a3a3' },
-        surface: { DEFAULT: '#f5f5f4', 2: '#ededeb' },
+        ink: { DEFAULT: 'rgb(var(--ink) / <alpha-value>)', 2: 'rgb(var(--ink-2) / <alpha-value>)', 3: 'rgb(var(--ink-3) / <alpha-value>)', 4: 'rgb(var(--ink-4) / <alpha-value>)' },
+        // always-dark brand surfaces (header, hero, footer)
+        night: '#151515',
+        card: 'rgb(var(--card) / <alpha-value>)',
+        line: 'rgb(var(--line) / <alpha-value>)',
+        paper: 'rgb(var(--paper) / <alpha-value>)',
+        surface: { DEFAULT: 'rgb(var(--surface) / <alpha-value>)', 2: 'rgb(var(--surface-2) / <alpha-value>)' },
         brand: { 50: '#fff2f0', 100: '#ffe1dc', 200: '#ffc5bc', 500: '#e8402f', 600: '#db2b1c', 700: '#b72213', 800: '#931c11' },
         flame: { 400: '#fb923c', 500: '#f97316' },
       },

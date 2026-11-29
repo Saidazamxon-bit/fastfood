@@ -9,6 +9,7 @@ import { cn, dateTime, formatPhone, money, STATUS_LABEL, STATUS_TONE } from '../
 import type { Address, Order, Paginated, ProductListItem, User } from '../../lib/types';
 import { useFetch } from '../../lib/useFetch';
 import { toast, useAuth, useConfig } from '../../store';
+import ThemeSwitcher from '../../components/ThemeSwitcher';
 
 const TABS: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/account', label: 'Profil', icon: 'user', end: true },
@@ -27,12 +28,12 @@ export default function AccountLayout() {
   return (
     <div className="container-x pt-6">
       <div className="flex items-center gap-4">
-        <div className="grid h-16 w-16 place-items-center rounded-3xl bg-ink text-2xl font-bold text-white">{user.name.charAt(0).toUpperCase()}</div>
+        <div className="grid h-16 w-16 place-items-center rounded-3xl bg-ink text-2xl font-bold text-paper">{user.name.charAt(0).toUpperCase()}</div>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-2xl font-bold tracking-tight">{user.name}</h1>
           <p className="text-sm text-ink-3">{formatPhone(user.phone)}</p>
         </div>
-        <Link to="/account/bonuses" className="hidden rounded-3xl bg-white px-5 py-3 text-right shadow-card sm:block">
+        <Link to="/account/bonuses" className="hidden rounded-3xl bg-card px-5 py-3 text-right shadow-card sm:block">
           <div className="text-xs text-ink-3">Bonus balansi</div>
           <div className="text-lg font-bold text-brand-600">{money(user.bonus_balance)}</div>
         </Link>
@@ -40,11 +41,11 @@ export default function AccountLayout() {
 
       <nav className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4" aria-label="Kabinet">
         {TABS.map((t) => (
-          <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => cn('chip', isActive ? 'bg-ink text-white' : 'bg-white text-ink-2 shadow-card hover:bg-surface-2')}>
+          <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => cn('chip', isActive ? 'bg-ink text-paper' : 'bg-card text-ink-2 shadow-card hover:bg-surface-2')}>
             <Icon name={t.icon} size={16} /> {t.label}
           </NavLink>
         ))}
-        <button onClick={logout} className="chip bg-white text-brand-700 shadow-card hover:bg-brand-50">
+        <button onClick={logout} className="chip bg-card text-brand-700 shadow-card hover:bg-brand-50">
           <Icon name="logout" size={16} /> Chiqish
         </button>
       </nav>
@@ -136,6 +137,13 @@ export function Profile() {
         </Field>
         <button className="btn-ghost" disabled={busy === 'pw' || !pw.current_password || pw.new_password.length < 8}>{busy === 'pw' && <Spinner />} Yangilash</button>
       </form>
+      <div className="card flex flex-wrap items-center justify-between gap-3 p-6 lg:col-span-3">
+        <div>
+          <h2 className="font-semibold">Ko'rinish</h2>
+          <p className="text-sm text-ink-3">Kun, tun yoki telefoningiz sozlamasiga mos</p>
+        </div>
+        <ThemeSwitcher labels />
+      </div>
     </div>
   );
 }
@@ -161,9 +169,9 @@ export function OrdersHistory() {
           <div className="mt-3 flex items-center justify-between gap-3">
             <div className="flex -space-x-3">
               {o.items.slice(0, 4).map((it) => (
-                <FoodImage key={it.id} src={it.image} alt={it.name} width={120} className="h-11 w-11 rounded-full ring-2 ring-white" />
+                <FoodImage key={it.id} src={it.image} alt={it.name} width={120} className="h-11 w-11 rounded-full ring-2 ring-card" />
               ))}
-              {o.items.length > 4 && <span className="grid h-11 w-11 place-items-center rounded-full bg-surface text-xs font-semibold ring-2 ring-white">+{o.items.length - 4}</span>}
+              {o.items.length > 4 && <span className="grid h-11 w-11 place-items-center rounded-full bg-surface text-xs font-semibold ring-2 ring-card">+{o.items.length - 4}</span>}
             </div>
             <div className="text-right">
               <div className="text-xs text-ink-3">{o.items.reduce((n, i) => n + i.quantity, 0)} ta mahsulot</div>
@@ -197,7 +205,7 @@ export function Bonuses() {
   if (error && !data) return <ErrorState message={error.message} onRetry={reload} />;
   return (
     <div className="grid gap-5 lg:grid-cols-3">
-      <div className="relative overflow-hidden rounded-4xl bg-ink p-6 text-white">
+      <div className="relative overflow-hidden rounded-4xl bg-night p-6 text-white">
         <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-brand-600/50 blur-2xl" />
         <div className="relative">
           <div className="text-sm text-white/60">Bonus balansi</div>
@@ -217,7 +225,7 @@ export function Bonuses() {
         ) : !data.transactions.length ? (
           <p className="py-10 text-center text-sm text-ink-3">Hali bonus harakatlari yo'q</p>
         ) : (
-          <ul className="divide-y divide-black/5">
+          <ul className="divide-y divide-line/5">
             {data.transactions.map((t) => (
               <li key={t.id} className="flex items-center gap-3 py-3">
                 <span className={cn('grid h-10 w-10 place-items-center rounded-2xl', t.amount > 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-brand-50 text-brand-600')}>
@@ -271,7 +279,7 @@ export function Addresses() {
             <div className="flex items-center gap-2">
               <Icon name="pin" size={18} className="text-brand-600" />
               <span className="font-semibold">{a.label}</span>
-              {a.is_default && <span className="badge bg-ink text-white ring-ink">Asosiy</span>}
+              {a.is_default && <span className="badge bg-ink text-paper ring-ink">Asosiy</span>}
             </div>
             <p className="mt-2 text-sm text-ink-2">{a.address}</p>
             {a.details && <p className="text-xs text-ink-3">{a.details}</p>}
@@ -282,7 +290,7 @@ export function Addresses() {
             </div>
           </div>
         ))}
-        <button onClick={() => { setLabel('Uy'); setEditing('new'); }} className="grid min-h-[8rem] place-items-center rounded-3xl border-2 border-dashed border-black/10 text-sm font-medium text-ink-3 transition hover:border-brand-500 hover:text-brand-600">
+        <button onClick={() => { setLabel('Uy'); setEditing('new'); }} className="grid min-h-[8rem] place-items-center rounded-3xl border-2 border-dashed border-line/10 text-sm font-medium text-ink-3 transition hover:border-brand-500 hover:text-brand-600">
           <span className="flex items-center gap-2"><Icon name="plus" size={18} /> Yangi manzil</span>
         </button>
       </div>
@@ -292,7 +300,7 @@ export function Addresses() {
           <>
             <div className="flex gap-2 px-5 pt-4">
               {['Uy', 'Ish', 'Boshqa'].map((l) => (
-                <button key={l} type="button" onClick={() => setLabel(l)} className={cn('chip py-2', label === l ? 'bg-ink text-white' : 'bg-surface')}>{l}</button>
+                <button key={l} type="button" onClick={() => setLabel(l)} className={cn('chip py-2', label === l ? 'bg-ink text-paper' : 'bg-surface')}>{l}</button>
               ))}
             </div>
             <AddressPickerBody

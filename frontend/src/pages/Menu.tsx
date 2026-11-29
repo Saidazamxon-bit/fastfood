@@ -58,14 +58,14 @@ export default function Menu() {
         <div className="flex gap-2">
           <div className="relative flex-1 sm:w-72">
             <Icon name="search" size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-3" />
-            <input value={q} onChange={(e) => update('q', e.target.value)} placeholder="Qidirish" className="input bg-white pl-11 shadow-card" aria-label="Menyudan qidirish" />
+            <input value={q} onChange={(e) => update('q', e.target.value)} placeholder="Qidirish" className="input bg-card pl-11 shadow-card" aria-label="Menyudan qidirish" />
             {q && (
               <button onClick={() => update('q', '')} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-3" aria-label="Tozalash">
                 <Icon name="x" size={16} />
               </button>
             )}
           </div>
-          <select value={sort} onChange={(e) => update('sort', e.target.value)} className="input w-auto bg-white pr-8 shadow-card" aria-label="Saralash">
+          <select value={sort} onChange={(e) => update('sort', e.target.value)} className="input w-auto bg-card pr-8 shadow-card" aria-label="Saralash">
             {SORTS.map((s) => (
               <option key={s.v} value={s.v}>{s.label}</option>
             ))}
@@ -75,7 +75,7 @@ export default function Menu() {
 
       <div className="sticky top-16 z-[600] -mx-4 mt-5 bg-surface/90 px-4 py-3 backdrop-blur-xl md:top-20">
         <div className="no-scrollbar flex gap-2 overflow-x-auto">
-          <button onClick={() => update('category', '')} className={cn('chip', !category ? 'bg-ink text-white' : 'bg-white text-ink-2 shadow-card hover:bg-surface-2')}>
+          <button onClick={() => update('category', '')} className={cn('chip', !category ? 'bg-ink text-paper' : 'bg-card text-ink-2 shadow-card hover:bg-surface-2')}>
             Barchasi
           </button>
           {!cats.data
@@ -84,7 +84,7 @@ export default function Menu() {
                 <button
                   key={c.id}
                   onClick={() => update('category', c.slug)}
-                  className={cn('chip', category === c.slug ? 'bg-brand-600 text-white shadow-brand' : 'bg-white text-ink-2 shadow-card hover:bg-surface-2')}
+                  className={cn('chip', category === c.slug ? 'bg-brand-600 text-white shadow-brand' : 'bg-card text-ink-2 shadow-card hover:bg-surface-2')}
                 >
                   <span className="text-base leading-none">{c.icon}</span> {c.name}
                 </button>

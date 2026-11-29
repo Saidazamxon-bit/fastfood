@@ -136,7 +136,7 @@ export default function Marketing() {
       />
       <div className="mb-4 flex gap-2">
         {(['banners', 'promos'] as const).map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={cn('chip py-2', tab === t ? 'bg-ink text-white' : 'bg-white shadow-card')}>{t === 'banners' ? 'Aksiya bannerlari' : 'Promo-kodlar'}</button>
+          <button key={t} onClick={() => setTab(t)} className={cn('chip py-2', tab === t ? 'bg-ink text-paper' : 'bg-card shadow-card')}>{t === 'banners' ? 'Aksiya bannerlari' : 'Promo-kodlar'}</button>
         ))}
       </div>
 
@@ -162,14 +162,14 @@ export default function Marketing() {
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
             <thead className="bg-surface/60"><tr><th className={th}>Kod</th><th className={th}>Chegirma</th><th className={th}>Shart</th><th className={th}>Ishlatilgan</th><th className={th}>Holat</th><th className={th}></th></tr></thead>
-            <tbody className="divide-y divide-black/5">
+            <tbody className="divide-y divide-line/5">
               {promos.data?.map((p) => (
                 <tr key={p.id}>
                   <td className={td}><div className="font-mono font-semibold">{p.code}</div><div className="text-xs text-ink-3">{p.description}</div></td>
                   <td className={td}>{p.type === 'percent' ? `${p.value}%${p.max_discount ? ` (maks. ${money(p.max_discount)})` : ''}` : p.type === 'fixed' ? money(p.value) : 'Bepul yetkazish'}</td>
                   <td className={cn(td, 'text-xs text-ink-3')}>{p.min_order ? `${money(p.min_order)} dan` : '—'}{p.per_user_limit && ` · ${p.per_user_limit}/mijoz`}</td>
                   <td className={cn(td, 'tabular-nums')}>{p.used_count}{p.usage_limit && ` / ${p.usage_limit}`}</td>
-                  <td className={td}><span className={cn('badge', p.is_active ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-surface text-ink-3 ring-black/10')}>{p.is_active ? 'Faol' : "O'chiq"}</span></td>
+                  <td className={td}><span className={cn('badge', p.is_active ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-surface text-ink-3 ring-line/10')}>{p.is_active ? 'Faol' : "O'chiq"}</span></td>
                   <td className={cn(td, 'text-right')}>
                     <button className="btn-icon h-8 w-8 hover:bg-surface" onClick={() => setEditP(p)} aria-label="Tahrirlash"><Icon name="edit" size={15} /></button>
                     <button className="btn-icon h-8 w-8 hover:bg-surface hover:text-brand-600" onClick={() => del(`/admin/promo-codes/${p.id}`, promos.reload)} aria-label="O'chirish"><Icon name="trash" size={15} /></button>

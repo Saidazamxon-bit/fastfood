@@ -13,7 +13,7 @@ function AuthShell({ title, subtitle, children }: { title: string; subtitle: str
     <div className="container-x flex justify-center pt-8">
       <div className="w-full max-w-md">
         <div className="card overflow-hidden p-6 sm:p-8">
-          <div className="-mx-6 -mt-6 mb-2 bg-ink px-6 py-6 text-center sm:-mx-8 sm:-mt-8"><Wordmark tagline className="text-[44px]" /></div>
+          <div className="-mx-6 -mt-6 mb-2 bg-night px-6 py-6 text-center sm:-mx-8 sm:-mt-8"><Wordmark tagline className="text-[44px]" /></div>
           <h1 className="mt-5 text-2xl font-bold tracking-tight">{title}</h1>
           <p className="mt-1 text-sm text-ink-3">{subtitle}</p>
           <div className="mt-6">{children}</div>
@@ -148,7 +148,7 @@ export function OrdersLookup() {
           <h2 className="mb-3 text-sm font-semibold text-ink-3">Shu qurilmadan berilgan buyurtmalar</h2>
           <div className="space-y-2">
             {orders.map((o) => (
-              <Link key={o.code} to={`/order/${o.code}?token=${o.token}`} className="flex items-center gap-4 rounded-3xl bg-white p-4 shadow-card transition hover:shadow-lift">
+              <Link key={o.code} to={`/order/${o.code}?token=${o.token}`} className="flex items-center gap-4 rounded-3xl bg-card p-4 shadow-card transition hover:shadow-lift">
                 <span className="grid h-11 w-11 place-items-center rounded-2xl bg-surface"><Icon name="receipt" size={20} /></span>
                 <span className="flex-1">
                   <span className="block font-semibold">#{o.code}</span>
@@ -178,7 +178,7 @@ export function OrdersLookup() {
         </form>
       </section>
 
-      <div className="mt-6 rounded-3xl bg-ink p-6 text-white">
+      <div className="mt-6 rounded-3xl bg-night p-6 text-white">
         <h3 className="font-semibold">Hisob oching — tarix doim saqlanadi</h3>
         <p className="mt-1 text-sm text-white/60">Barcha buyurtmalar, bonuslar va saqlangan manzillar bir joyda.</p>
         <Link to="/register" className="btn-primary mt-4">Ro'yxatdan o'tish</Link>

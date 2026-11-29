@@ -95,7 +95,7 @@ export default function OrderTrack() {
         </div>
       )}
 
-      <div className="relative overflow-hidden rounded-4xl bg-ink p-6 text-white sm:p-8">
+      <div className="relative overflow-hidden rounded-4xl bg-night p-6 text-white sm:p-8">
         <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-brand-600/40 blur-3xl" />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -145,7 +145,7 @@ export default function OrderTrack() {
       <div className="mt-5 grid gap-5 md:grid-cols-[1fr_320px] [&>*]:min-w-0">
         <section className="card p-5">
           <h2 className="mb-4 font-semibold">Tarkib</h2>
-          <ul className="divide-y divide-black/5">
+          <ul className="divide-y divide-line/5">
             {order.items.map((it) => (
               <li key={it.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
                 <FoodImage src={it.image} alt={it.name} width={160} className="h-14 w-14 shrink-0 rounded-xl" />
@@ -161,7 +161,7 @@ export default function OrderTrack() {
               </li>
             ))}
           </ul>
-          <div className="mt-4 space-y-1.5 border-t border-dashed border-black/10 pt-4 text-sm">
+          <div className="mt-4 space-y-1.5 border-t border-dashed border-line/10 pt-4 text-sm">
             <div className="flex justify-between"><span className="text-ink-3">Mahsulotlar</span><span>{money(order.subtotal)}</span></div>
             {order.discount > 0 && <div className="flex justify-between"><span className="text-ink-3">Chegirma ({order.promo_code})</span><span className="text-emerald-600">−{money(order.discount)}</span></div>}
             {order.order_type === 'delivery' && <div className="flex justify-between"><span className="text-ink-3">Yetkazib berish</span><span>{order.delivery_fee ? money(order.delivery_fee) : 'Bepul'}</span></div>}
@@ -181,7 +181,7 @@ export default function OrderTrack() {
               <div className="text-xs text-ink-3">To'lov</div>
               <div className="flex items-center gap-2 font-medium">
                 {PAYMENT_LABEL[order.payment_method]}
-                <span className={cn('badge', order.payment_status === 'paid' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : order.payment_status === 'failed' ? 'bg-brand-50 text-brand-700 ring-brand-200' : 'bg-surface text-ink-3 ring-black/10')}>
+                <span className={cn('badge', order.payment_status === 'paid' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : order.payment_status === 'failed' ? 'bg-brand-50 text-brand-700 ring-brand-200' : 'bg-surface text-ink-3 ring-line/10')}>
                   {PAYMENT_STATUS_LABEL[order.payment_status]}
                 </span>
               </div>

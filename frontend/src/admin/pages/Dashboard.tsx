@@ -81,8 +81,8 @@ function BarChart({ data, height = 330, labelEvery = 1 }: { data: { label: strin
           const y = 8 + plotH - (t / nice) * plotH;
           return (
             <g key={t}>
-              <line x1={padL} x2={W} y1={y} y2={y} stroke="#0f0f10" strokeOpacity={t === 0 ? 0.25 : 0.06} />
-              <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="11" fill="#6b6b73">{shortMoney(t)}</text>
+              <line x1={padL} x2={W} y1={y} y2={y} style={{ stroke: "rgb(var(--ink))" }} strokeOpacity={t === 0 ? 0.25 : 0.06} />
+              <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="11" style={{ fill: "rgb(var(--ink-3))" }}>{shortMoney(t)}</text>
             </g>
           );
         })}
@@ -103,7 +103,7 @@ function BarChart({ data, height = 330, labelEvery = 1 }: { data: { label: strin
                 />
               )}
               {i % labelEvery === 0 && (
-                <text x={x + barW / 2} y={H - 6} textAnchor="middle" fontSize="11" fill="#6b6b73">{d.label}</text>
+                <text x={x + barW / 2} y={H - 6} textAnchor="middle" fontSize="11" style={{ fill: "rgb(var(--ink-3))" }}>{d.label}</text>
               )}
             </g>
           );
@@ -111,7 +111,7 @@ function BarChart({ data, height = 330, labelEvery = 1 }: { data: { label: strin
       </svg>
       {hover !== null && (
         <div
-          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-xl bg-ink px-3 py-2 text-xs text-white shadow-lift"
+          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-xl bg-night px-3 py-2 text-xs text-white shadow-lift"
           style={{ left: `${((padL + hover * slot + slot / 2) / W) * 100}%` }}
         >
           <div className="text-white/60">{data[hover].full}</div>
@@ -173,7 +173,7 @@ export default function Dashboard() {
             </div>
             <div className="flex rounded-xl bg-surface p-1 text-xs font-medium">
               {(['daily', 'monthly'] as const).map((r) => (
-                <button key={r} onClick={() => setRange(r)} className={cn('rounded-lg px-3 py-1.5 transition', range === r ? 'bg-white shadow-sm' : 'text-ink-3')}>
+                <button key={r} onClick={() => setRange(r)} className={cn('rounded-lg px-3 py-1.5 transition', range === r ? 'bg-card shadow-sm' : 'text-ink-3')}>
                   {r === 'daily' ? 'Kunlik' : 'Oylik'}
                 </button>
               ))}
@@ -206,7 +206,7 @@ export default function Dashboard() {
             <h2 className="font-semibold">So'nggi buyurtmalar</h2>
             <Link to="/admin/orders" className="text-sm font-medium text-brand-600">Barchasi</Link>
           </div>
-          <ul className="divide-y divide-black/5">
+          <ul className="divide-y divide-line/5">
             {data.recent_orders.map((o) => (
               <li key={o.id}>
                 <Link to={`/admin/orders?open=${o.id}`} className="flex items-center gap-3 px-5 py-3 text-sm hover:bg-surface">

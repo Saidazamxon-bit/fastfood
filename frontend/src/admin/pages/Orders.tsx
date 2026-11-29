@@ -75,8 +75,8 @@ export function OrderDetail({ id, onChanged, onClose }: { id: number; onChanged:
     <div className="space-y-5 p-5">
       <div className="flex flex-wrap items-center gap-2">
         <span className={cn('badge', STATUS_TONE[o.status])}>{STATUS_LABEL[o.status]}</span>
-        <span className="badge bg-surface text-ink-2 ring-black/10">{o.order_type === 'delivery' ? 'Yetkazib berish' : 'Olib ketish'}</span>
-        <span className={cn('badge', o.payment_status === 'paid' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-surface text-ink-3 ring-black/10')}>
+        <span className="badge bg-surface text-ink-2 ring-line/10">{o.order_type === 'delivery' ? 'Yetkazib berish' : 'Olib ketish'}</span>
+        <span className={cn('badge', o.payment_status === 'paid' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-surface text-ink-3 ring-line/10')}>
           {PAYMENT_LABEL[o.payment_method]} · {PAYMENT_STATUS_LABEL[o.payment_status]}
         </span>
         <span className="ml-auto text-xs text-ink-3">{dateTime(o.created_at)}</span>
@@ -121,7 +121,7 @@ export function OrderDetail({ id, onChanged, onClose }: { id: number; onChanged:
         )}
       </div>
 
-      <ul className="divide-y divide-black/5 text-sm">
+      <ul className="divide-y divide-line/5 text-sm">
         {o.items.map((it) => (
           <li key={it.id} className="flex justify-between gap-3 py-2.5">
             <div>
@@ -134,7 +134,7 @@ export function OrderDetail({ id, onChanged, onClose }: { id: number; onChanged:
           </li>
         ))}
       </ul>
-      <div className="space-y-1 border-t border-dashed border-black/10 pt-3 text-sm">
+      <div className="space-y-1 border-t border-dashed border-line/10 pt-3 text-sm">
         <div className="flex justify-between"><span className="text-ink-3">Mahsulotlar</span><span>{money(o.subtotal)}</span></div>
         {o.discount > 0 && <div className="flex justify-between"><span className="text-ink-3">Promo {o.promo_code}</span><span>−{money(o.discount)}</span></div>}
         {o.bonus_used > 0 && <div className="flex justify-between"><span className="text-ink-3">Bonus</span><span>−{money(o.bonus_used)}</span></div>}
@@ -207,13 +207,13 @@ export default function Orders() {
         actions={
           <form onSubmit={(e) => { e.preventDefault(); set('q', search.trim()); }} className="relative">
             <Icon name="search" size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3" />
-            <input className="input w-64 bg-white py-2.5 pl-10 shadow-card" placeholder="Kod, telefon yoki ism" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <input className="input w-64 bg-card py-2.5 pl-10 shadow-card" placeholder="Kod, telefon yoki ism" value={search} onChange={(e) => setSearch(e.target.value)} />
           </form>
         }
       />
       <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4">
         {FILTERS.map((f) => (
-          <button key={f.v} onClick={() => set('status', f.v || 'all')} className={cn('chip py-2', (status === f.v || (f.v === '' && status === 'all')) ? 'bg-ink text-white' : 'bg-white shadow-card hover:bg-surface-2')}>
+          <button key={f.v} onClick={() => set('status', f.v || 'all')} className={cn('chip py-2', (status === f.v || (f.v === '' && status === 'all')) ? 'bg-ink text-paper' : 'bg-card shadow-card hover:bg-surface-2')}>
             {f.label}
             <span className="text-xs opacity-60">{f.v === '' ? counts.all ?? '' : counts[f.v] ?? 0}</span>
           </button>
@@ -237,7 +237,7 @@ export default function Orders() {
                   <th className={th}>Amal</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-black/5">
+              <tbody className="divide-y divide-line/5">
                 {loading && !data
                   ? Array.from({ length: 6 }, (_, i) => (
                       <tr key={i}><td colSpan={7} className="p-3"><Skeleton className="h-8" /></td></tr>

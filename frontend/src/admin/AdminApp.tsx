@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'rea
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import Icon, { type IconName } from '../components/Icon';
 import { Wordmark } from '../components/Brand';
+import ThemeSwitcher from '../components/ThemeSwitcher';
 import { Field, Spinner } from '../components/ui';
 import { api, ApiError } from '../lib/api';
 import { cn } from '../lib/format';
@@ -39,9 +40,9 @@ function AdminLogin() {
   };
 
   return (
-    <div className="grid min-h-screen place-items-center bg-ink p-4">
-      <form onSubmit={submit} className="w-full max-w-sm overflow-hidden rounded-4xl bg-white p-8 shadow-lift">
-        <div className="-mx-8 -mt-8 mb-6 bg-ink py-7 text-center"><Wordmark tagline className="text-[48px]" /></div>
+    <div className="grid min-h-screen place-items-center bg-night p-4">
+      <form onSubmit={submit} className="w-full max-w-sm overflow-hidden rounded-4xl bg-card p-8 shadow-lift">
+        <div className="-mx-8 -mt-8 mb-6 bg-night py-7 text-center"><Wordmark tagline className="text-[48px]" /></div>
         <h1 className="text-2xl font-bold">Admin panel</h1>
         <p className="mt-1 text-sm text-ink-3">Appetit boshqaruv tizimi</p>
         <div className="mt-6 space-y-4">
@@ -134,13 +135,14 @@ function Shell() {
         </div>
       </div>
       {nav.map((n) => (
-        <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => cn('flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium transition', isActive ? 'bg-white text-ink' : 'text-white/70 hover:bg-white/10 hover:text-white')}>
+        <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => cn('flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium transition', isActive ? 'bg-white text-night' : 'text-white/70 hover:bg-white/10 hover:text-white')}>
           <Icon name={n.icon} size={18} />
           <span className="flex-1">{n.label}</span>
           {n.to === '/admin/orders' && newCount > 0 && <span className="rounded-full bg-brand-600 px-2 py-0.5 text-[11px] font-bold text-white">{newCount}</span>}
         </NavLink>
       ))}
       <div className="mt-auto space-y-1 border-t border-white/10 pt-4">
+        <div className="px-1 pb-2"><ThemeSwitcher onDark labels /></div>
         <a href="/" target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm text-white/70 hover:bg-white/10 hover:text-white">
           <Icon name="eye" size={18} /> Saytni ko'rish
         </a>
@@ -162,15 +164,15 @@ function Shell() {
 
   return (
     <div className="min-h-screen bg-surface">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 bg-ink lg:block">{sidebar}</aside>
+      <aside className="fixed inset-y-0 left-0 hidden w-64 bg-night lg:block">{sidebar}</aside>
       {menuOpen && (
         <div className="fixed inset-0 z-[900] lg:hidden">
           <div className="absolute inset-0 bg-black/50" onClick={() => setMenuOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-72 bg-ink animate-fade-up">{sidebar}</aside>
+          <aside className="absolute inset-y-0 left-0 w-72 bg-night animate-fade-up">{sidebar}</aside>
         </div>
       )}
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-[700] flex h-14 items-center gap-3 border-b border-black/5 bg-white/90 px-4 backdrop-blur lg:hidden">
+        <header className="sticky top-0 z-[700] flex h-14 items-center gap-3 border-b border-line/5 bg-card/90 px-4 backdrop-blur lg:hidden">
           <button onClick={() => setMenuOpen(true)} className="btn-icon bg-surface" aria-label="Menyu"><Icon name="menu" size={20} /></button>
           <span className="font-semibold">Admin panel</span>
           {newCount > 0 && <span className="ml-auto rounded-full bg-brand-600 px-2.5 py-1 text-xs font-bold text-white">{newCount} yangi</span>}

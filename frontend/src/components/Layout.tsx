@@ -5,6 +5,7 @@ import { cartCount, cartEstimate, useAddress, useAuth, useCart, useConfig } from
 import AddressPicker from './AddressPicker';
 import Icon, { type IconName } from './Icon';
 import { BrandLink } from './Brand';
+import ThemeSwitcher from './ThemeSwitcher';
 import { InstallPrompt, OfflineBanner } from '../pwa/Pwa';
 
 export function Logo({ light = true }: { light?: boolean }) {
@@ -69,10 +70,10 @@ function Header() {
   }, [lastAddedAt]);
 
   const navCls = ({ isActive }: { isActive: boolean }) =>
-    cn('whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition', isActive ? 'bg-white text-ink' : 'text-white/75 hover:bg-white/10 hover:text-white');
+    cn('whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition', isActive ? 'bg-white text-night' : 'text-white/75 hover:bg-white/10 hover:text-white');
 
   return (
-    <header className={cn('sticky top-0 z-[700] bg-ink/95 text-white backdrop-blur-xl pt-safe transition-shadow', scrolled && 'shadow-[0_8px_24px_-12px_rgba(0,0,0,.5)]')}>
+    <header className={cn('sticky top-0 z-[700] bg-night/95 text-white backdrop-blur-xl pt-safe transition-shadow', scrolled && 'shadow-[0_8px_24px_-12px_rgba(0,0,0,.5)]')}>
       {/* mobile */}
       <div className="container-x flex h-16 items-center justify-between gap-3 md:hidden">
         <BrandLink tagline={false} className="text-[28px]" />
@@ -91,9 +92,10 @@ function Header() {
         </nav>
         <AddressChip />
         <div className="ml-auto flex items-center gap-3">
-          <div className="hidden lg:block">
+          <div className="hidden xl:block">
             <SearchBox />
           </div>
+          <ThemeSwitcher onDark />
           <Link to={user ? '/account' : '/login'} className="btn rounded-full bg-white/10 px-4 py-2.5 text-white ring-1 ring-white/10 hover:bg-white/15">
             <Icon name="user" size={18} />
             <span className="max-w-[8rem] truncate">{user ? user.name.split(' ')[0] : 'Kirish'}</span>
@@ -102,7 +104,7 @@ function Header() {
             <Icon name="cart" size={18} />
             <span>{count > 0 ? money(cartEstimate(lines)) : 'Savatcha'}</span>
             {count > 0 && (
-              <span className="absolute -right-1 -top-1 grid h-5 min-w-[20px] place-items-center rounded-full bg-white px-1 text-[11px] font-bold text-brand-700 ring-2 ring-ink">
+              <span className="absolute -right-1 -top-1 grid h-5 min-w-[20px] place-items-center rounded-full bg-white px-1 text-[11px] font-bold text-brand-700 ring-2 ring-night">
                 {count}
               </span>
             )}
@@ -125,7 +127,7 @@ function BottomNav() {
   ];
   return (
     <nav className="fixed inset-x-0 bottom-0 z-[700] px-3 pb-safe md:hidden" aria-label="Pastki menyu">
-      <div className="mx-auto mb-2 flex max-w-md items-center justify-between rounded-[28px] bg-white/95 px-2 py-1.5 shadow-lift ring-1 ring-black/5 backdrop-blur-xl">
+      <div className="mx-auto mb-2 flex max-w-md items-center justify-between rounded-[28px] bg-card/95 px-2 py-1.5 shadow-lift ring-1 ring-line/5 backdrop-blur-xl">
         {items.map((it) => (
           <NavLink
             key={it.label}
@@ -141,7 +143,7 @@ function BottomNav() {
                 <Icon name={it.icon} size={22} strokeWidth={isActive ? 2.2 : 1.8} />
                 <span>{it.label}</span>
                 {!!it.badge && (
-                  <span className="absolute right-[calc(50%-20px)] top-0 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                  <span className="absolute right-[calc(50%-20px)] top-0 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-white ring-2 ring-card">
                     {it.badge}
                   </span>
                 )}
@@ -159,7 +161,7 @@ const DAY_LABEL: Record<string, string> = { mon: 'Du', tue: 'Se', wed: 'Ch', thu
 function Footer() {
   const config = useConfig((s) => s.config);
   return (
-    <footer className="mt-16 bg-ink pb-28 pt-12 text-white/70 md:pb-12">
+    <footer className="mt-16 bg-night pb-28 pt-12 text-white/70 md:pb-12">
       <div className="container-x grid gap-10 md:grid-cols-4">
         <div className="md:col-span-2">
           <Logo light />
@@ -194,7 +196,10 @@ function Footer() {
           </ul>
         </div>
       </div>
-      <div className="container-x mt-10 border-t border-white/10 pt-6 text-xs text-white/40">© {new Date().getFullYear()} {config?.restaurant.name ?? 'Appetit'}. Barcha huquqlar himoyalangan.</div>
+      <div className="container-x mt-10 flex flex-col-reverse items-start gap-4 border-t border-white/10 pt-6 text-xs text-white/40 sm:flex-row sm:items-center sm:justify-between">
+        <span>© {new Date().getFullYear()} {config?.restaurant.name ?? 'Appetit'}. Barcha huquqlar himoyalangan.</span>
+        <ThemeSwitcher onDark labels />
+      </div>
     </footer>
   );
 }
@@ -203,7 +208,7 @@ function ClosedBanner() {
   const config = useConfig((s) => s.config);
   if (!config || config.is_open) return null;
   return (
-    <div className="bg-ink text-white">
+    <div className="bg-night text-white">
       <div className="container-x flex items-center gap-2 py-2.5 text-xs sm:text-sm">
         <Icon name="clock" size={16} className="text-flame-400" />
         {config.accepting_orders ? 'Restoran hozir yopiq. Menyuni ko\'rishingiz mumkin, buyurtmalar ish vaqtida qabul qilinadi.' : 'Buyurtmalar vaqtincha qabul qilinmayapti.'}

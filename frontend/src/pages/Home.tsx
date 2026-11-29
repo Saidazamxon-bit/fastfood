@@ -11,7 +11,7 @@ function Hero({ stats }: { stats?: HomeData['stats'] }) {
   const config = useConfig((s) => s.config);
   return (
     <section className="container-x pt-4 sm:pt-6">
-      <div className="relative overflow-hidden rounded-4xl bg-ink text-white">
+      <div className="relative overflow-hidden rounded-4xl bg-night text-white">
         <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-brand-600/40 blur-3xl" />
         <div className="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-flame-500/20 blur-3xl" />
         <div className="relative grid items-center gap-6 p-6 sm:p-10 md:grid-cols-2 lg:p-14">
@@ -65,7 +65,7 @@ function Hero({ stats }: { stats?: HomeData['stats'] }) {
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-transparent" />
             </div>
             {config && config.delivery.free_from > 0 && (
-              <div className="absolute -bottom-3 left-4 hidden rounded-2xl bg-white px-4 py-3 text-ink shadow-lift sm:block">
+              <div className="absolute -bottom-3 left-4 hidden rounded-2xl bg-card px-4 py-3 text-ink shadow-lift sm:block">
                 <div className="text-[11px] text-ink-3">Bepul yetkazish</div>
                 <div className="text-sm font-semibold">{money(config.delivery.free_from)} dan</div>
               </div>
@@ -93,7 +93,7 @@ function Categories({ categories }: { categories?: Category[] }) {
               <Link
                 key={c.id}
                 to={`/menu?category=${c.slug}`}
-                className="group flex w-24 shrink-0 flex-col items-center gap-2 rounded-3xl bg-white p-3 pb-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift sm:w-auto"
+                className="group flex w-24 shrink-0 flex-col items-center gap-2 rounded-3xl bg-card p-3 pb-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift sm:w-auto"
               >
                 <span className={`grid h-14 w-14 place-items-center rounded-2xl text-3xl transition group-hover:scale-110 ${CAT_TONES[i % CAT_TONES.length]}`}>{c.icon}</span>
                 <span className="text-center text-xs font-medium leading-tight">{c.name}</span>
@@ -155,7 +155,7 @@ function About() {
   const config = useConfig((s) => s.config);
   return (
     <section className="container-x mt-16">
-      <div className="grid gap-8 rounded-4xl bg-white p-6 shadow-card sm:p-10 lg:grid-cols-5">
+      <div className="grid gap-8 rounded-4xl bg-card p-6 shadow-card sm:p-10 lg:grid-cols-5">
         <div className="lg:col-span-2">
           <span className="text-xs font-semibold uppercase tracking-widest text-brand-600">Biz haqimizda</span>
           <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Cheesesteak va burgerlar — sifatga shoshilmaymiz</h2>
@@ -169,7 +169,7 @@ function About() {
         <div className="grid gap-4 sm:grid-cols-3 lg:col-span-3">
           {FEATURES.map((f) => (
             <div key={f.title} className="rounded-3xl bg-surface p-5">
-              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-ink text-white">
+              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-ink text-paper">
                 <Icon name={f.icon} size={20} />
               </div>
               <h3 className="mt-4 font-semibold">{f.title}</h3>
