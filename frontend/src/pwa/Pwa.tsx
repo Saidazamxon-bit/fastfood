@@ -1,33 +1,77 @@
 import { useEffect, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import Icon from '../components/Icon';
-import { Sheet } from '../components/ui';
+import { Sheet, Spinner } from '../components/ui';
 
-/** Shows "new version available" prompt when a new service worker is waiting */
+/**
+ * MANDATORY update: when a new version (service worker) is waiting, a full-screen
+ * blocking screen is shown. It cannot be dismissed — the only action is "Yangilash".
+ */
 export function UpdatePrompt() {
+  const [updating, setUpdating] = useState(false);
   const {
-    needRefresh: [needRefresh, setNeedRefresh],
+    needRefresh: [needRefresh],
     updateServiceWorker,
   } = useRegisterSW({
     onRegisteredSW(_url, reg) {
-      // check for updates every 30 minutes while the app is open
-      if (reg) setInterval(() => reg.update().catch(() => {}), 30 * 60 * 1000);
+      if (!reg) return;
+      const check = () => {
+        if (navigator.onLine) reg.update().catch(() => {});
+      };
+      // check on start, every 10 minutes, and whenever the installed app comes back to the foreground
+      check();
+      setInterval(check, 10 * 60 * 1000);
+      document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && check());
+      window.addEventListener('online', check);
     },
   });
+
+  // lock the page underneath: no scrolling, no keyboard escape
+  useEffect(() => {
+    if (!needRefresh) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const block = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    };
+    document.addEventListener('keydown', block, true);
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener('keydown', block, true);
+    };
+  }, [needRefresh]);
+
   if (!needRefresh) return null;
+
+  const update = () => {
+    setUpdating(true);
+    updateServiceWorker(true);
+    // safety net: if the new worker does not take control, reload anyway
+    setTimeout(() => window.location.reload(), 4000);
+  };
+
   return (
-    <div className="fixed inset-x-3 top-3 z-[1200] mx-auto max-w-md animate-fade-up pt-safe">
-      <div className="flex items-center gap-3 rounded-2xl bg-night p-3 pl-4 text-white shadow-lift">
-        <Icon name="refresh" size={20} className="text-flame-400" />
-        <div className="flex-1 text-sm">
-          <div className="font-semibold">Yangi versiya mavjud</div>
-          <div className="text-xs text-white/60">Yangilash bir necha soniya oladi</div>
+    <div
+      className="fixed inset-0 z-[2000] flex items-center justify-center bg-night/95 p-6 backdrop-blur-md"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="update-title"
+      aria-describedby="update-text"
+    >
+      <div className="w-full max-w-sm animate-fade-up text-center text-white">
+        <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-brand-600 shadow-brand">
+          <Icon name="refresh" size={36} className={updating ? 'animate-spin' : ''} />
         </div>
-        <button className="rounded-xl px-3 py-2 text-xs text-white/60 hover:text-white" onClick={() => setNeedRefresh(false)}>
-          Keyinroq
-        </button>
-        <button className="btn-primary btn-sm" onClick={() => updateServiceWorker(true)}>
-          Yangilash
+        <h2 id="update-title" className="mt-6 text-2xl font-bold">Yangi versiya chiqdi</h2>
+        <p id="update-text" className="mt-2 text-sm leading-relaxed text-white/70">
+          Ilovadan foydalanishni davom ettirish uchun uni yangilang. Savatchangiz saqlanib qoladi.
+        </p>
+        <button className="btn-primary mt-8 w-full py-4 text-base" onClick={update} disabled={updating} autoFocus>
+          {updating ? <Spinner /> : <Icon name="refresh" size={18} />}
+          {updating ? 'Yangilanmoqda...' : 'Yangilash'}
         </button>
       </div>
     </div>
