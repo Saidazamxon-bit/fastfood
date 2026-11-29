@@ -8,7 +8,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       injectRegister: null,
-      includeAssets: ['icons/*.png'],
+      includeAssets: ['icons/*.png', 'sw-mandatory.js'],
       manifest: {
         name: 'Appetit — Cheesesteak & Burgers',
         short_name: 'Appetit',
@@ -36,6 +36,8 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         cleanupOutdatedCaches: true,
+        // new versions activate immediately; see public/sw-mandatory.js
+        importScripts: ['sw-mandatory.js'],
         runtimeCaching: [
           {
             // catalog data: fresh when online, cached copy when offline

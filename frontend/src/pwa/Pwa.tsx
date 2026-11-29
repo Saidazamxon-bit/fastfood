@@ -7,10 +7,27 @@ import { Sheet, Spinner } from '../components/ui';
  * MANDATORY update: when a new version (service worker) is waiting, a full-screen
  * blocking screen is shown. It cannot be dismissed — the only action is "Yangilash".
  */
+const MANDATORY_MARKER = 'ff-client-mandatory-v1';
+
 export function UpdatePrompt() {
   const [updating, setUpdating] = useState(false);
+  const [newVersionActive, setNewVersionActive] = useState(false);
+
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    // tells the service worker that this device runs the build with the mandatory update screen
+    window.caches?.open(MANDATORY_MARKER).catch(() => {});
+    // a new version took control of this page -> the running code is outdated
+    const hadController = !!navigator.serviceWorker.controller;
+    const onChange = () => {
+      if (hadController) setNewVersionActive(true);
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', onChange);
+    return () => navigator.serviceWorker.removeEventListener('controllerchange', onChange);
+  }, []);
+
   const {
-    needRefresh: [needRefresh],
+    needRefresh: [waitingVersion],
     updateServiceWorker,
   } = useRegisterSW({
     onRegisteredSW(_url, reg) {
@@ -25,6 +42,8 @@ export function UpdatePrompt() {
       window.addEventListener('online', check);
     },
   });
+
+  const needRefresh = newVersionActive || waitingVersion;
 
   // lock the page underneath: no scrolling, no keyboard escape
   useEffect(() => {
@@ -48,6 +67,10 @@ export function UpdatePrompt() {
 
   const update = () => {
     setUpdating(true);
+    if (newVersionActive) {
+      window.location.reload();
+      return;
+    }
     updateServiceWorker(true);
     // safety net: if the new worker does not take control, reload anyway
     setTimeout(() => window.location.reload(), 4000);
