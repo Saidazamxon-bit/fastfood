@@ -34,25 +34,91 @@ final class Installer
     {
         $seedVersion = (string)(Config::get('seed_version') ?? '');
         $flag = sys_get_temp_dir() . '/ff_installed_' . md5((string)Config::get('db.host') . Config::get('db.name') . $seedVersion);
+        $catalogVersion = (string)(Config::get('catalog_version') ?? '');
+        $flag .= md5($catalogVersion);
         if (is_file($flag)) {
             return;
         }
         if (!self::isInstalled()) {
             self::install((bool)Config::get('demo_data', false), $seedVersion);
+            if ($catalogVersion !== '') {
+                Db::upsert('settings', ['key' => 'catalog_version', 'value' => $catalogVersion], 'key', ['value']);
+            }
         } elseif ($seedVersion !== '' && self::storedSeedVersion() !== $seedVersion) {
             self::install((bool)Config::get('demo_data', false), $seedVersion, true);
+        } elseif ($catalogVersion !== '' && self::storedSeedVersion('catalog_version') !== $catalogVersion) {
+            self::syncCatalog($catalogVersion);
         }
         @touch($flag);
     }
 
-    private static function storedSeedVersion(): ?string
+    private static function storedSeedVersion(string $key = 'seed_version'): ?string
     {
         try {
-            $v = Db::value("SELECT `value` FROM settings WHERE `key` = 'seed_version'");
+            $v = Db::value("SELECT `value` FROM settings WHERE `key` = ?", [$key]);
             return $v === null ? null : (string)$v;
         } catch (\PDOException) {
             return null;
         }
+    }
+
+    /**
+     * CATALOG_VERSION: replaces ONLY the menu (categories, products, options, banners) with the
+     * bundled one. Customers, orders (they keep name/price snapshots), admins, promo codes and
+     * settings stay untouched.
+     */
+    public static function syncCatalog(string $version): void
+    {
+        $pdo = Db::pdo();
+        $pg = Db::isPg();
+        $seed = (string)file_get_contents(self::root() . '/seed.sql');
+        $a = strpos($seed, '-- @catalog-begin');
+        $b = strpos($seed, '-- @catalog-end');
+        if ($a === false || $b === false) {
+            return;
+        }
+        $sql = substr($seed, $a, $b - $a);
+        $pg ? $pdo->exec('SELECT pg_advisory_lock(7349022)') : $pdo->query("SELECT GET_LOCK('ff_catalog', 60)");
+        try {
+            if (self::storedSeedVersion('catalog_version') === $version) {
+                return;
+            }
+            $pdo->beginTransaction();
+            $pdo->exec('UPDATE order_items SET product_id = NULL WHERE product_id IS NOT NULL');
+            foreach (['favorites', 'banners', 'product_options', 'products', 'categories'] as $t) {
+                $pdo->exec("DELETE FROM $t");
+            }
+            $pdo->exec($pg ? SqlDialect::toPg($sql) : $sql);
+            if ($pg) {
+                $pdo->exec(SqlDialect::pgResetSequences());
+            }
+            // brand name/about only if still the old demo defaults
+            foreach (self::brandDefaults($seed) as $k => $v) {
+                Db::query("UPDATE settings SET `value` = ? WHERE `key` = ? AND `value` IN ('FastFood', '')", [$v, $k]);
+                Db::query("UPDATE settings SET `value` = ? WHERE `key` = ? AND `value` LIKE 'FastFood —%'", [$v, $k]);
+            }
+            Db::upsert('settings', ['key' => 'catalog_version', 'value' => $version], 'key', ['value']);
+            $pdo->commit();
+            Settings::reset();
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        } finally {
+            $pg ? $pdo->exec('SELECT pg_advisory_unlock(7349022)') : $pdo->query("SELECT RELEASE_LOCK('ff_catalog')");
+        }
+    }
+
+    private static function brandDefaults(string $seed): array
+    {
+        $out = [];
+        foreach (['restaurant_name', 'restaurant_about'] as $k) {
+            if (preg_match("/\\('$k', '((?:[^']|'')*)'\\)/", $seed, $m)) {
+                $out[$k] = str_replace("''", "'", $m[1]);
+            }
+        }
+        return $out;
     }
 
     public static function install(bool $withDemoOrders, string $seedVersion = '', bool $reset = false): void

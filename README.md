@@ -132,6 +132,7 @@ Muhit o'zgaruvchilari (Settings → Environment Variables):
 | `CLICK_SERVICE_ID`, `CLICK_MERCHANT_ID`, `CLICK_MERCHANT_USER_ID`, `CLICK_SECRET_KEY` | Click ulash |
 | `PAYME_MERCHANT_ID`, `PAYME_KEY`, `PAYME_TEST_MODE` | Payme ulash |
 | `AUTO_INSTALL` | `0` — avtomatik o'rnatishni o'chirish |
+| `CATALOG_VERSION` | Qiymati o'zgartirilsa, **faqat menyu** (kategoriya, mahsulot, variant, aksiya) `database/seed.sql` dagi bilan almashtiriladi. Mijozlar, buyurtmalar, adminlar va promo-kodlar saqlanadi. |
 | `SEED_VERSION` | Qiymati o'zgartirilsa, baza **bir marta** demo holatga qaytariladi (barcha buyurtma va mijozlar o'chadi!). Faqat ataylab ishlating. |
 
 Vercel'da fayl tizimi doimiy emas, shuning uchun admin yuklagan rasmlar bazada saqlanadi va `/api/media/...` orqali beriladi.

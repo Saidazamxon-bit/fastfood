@@ -16,6 +16,7 @@ INSERT INTO addresses (user_id, label, address, details, lat, lng, is_default) V
 (1, 'Uy', 'Toshkent, Yunusobod tumani, Amir Temur ko''chasi 107', '2-podyezd, 5-qavat, 24-xonadon', 41.3383000, 69.2853000, 1),
 (1, 'Ish', 'Toshkent, Mirobod tumani, Shahrisabz ko''chasi 5', '3-qavat, ofis 310', 41.3035000, 69.2766000, 0);
 
+-- @catalog-begin (menu, options, banners — re-applied by CATALOG_VERSION without touching orders/customers)
 INSERT INTO categories (id, name, slug, icon, sort_order) VALUES
 (1, 'Cheesesteak', 'cheesesteak', '🥪', 1),
 (2, 'Burger', 'burger', '🍔', 2),
@@ -143,6 +144,8 @@ INSERT INTO banners (title, subtitle, badge, image, link, bg_color, sort_order) 
 ('Classic Philly Cheesesteak', 'Yupqa mol go''shti, eritilgan pishloq va qarsildoq bulochka', 'HIT', '/img/menu/classic-cheesesteak.jpg', '/product/classic-philly-cheesesteak', '#151515', 1),
 ('Birinchi buyurtmaga 20% chegirma', 'Promo-kod: SALOM20 — savatchada kiriting', 'PROMO', '/img/menu/cheesesteak-kombo.jpg', '/menu', '#DB2B1C', 2),
 ('150 000 so''mdan bepul yetkazish', 'Shahar bo''ylab 30–40 daqiqada', 'BEPUL', '/img/menu/banner-3.jpg', '/menu?category=combo', '#7A1A10', 3);
+
+-- @catalog-end
 
 INSERT INTO promo_codes (code, description, type, value, min_order, max_discount, usage_limit, per_user_limit, is_active) VALUES
 ('SALOM20', 'Birinchi buyurtma uchun 20% chegirma', 'percent', 20, 50000, 40000, 1000, 1, 1),
