@@ -41,6 +41,12 @@ return [
         'driver' => 'file',           // 'file' (api/uploads/) or 'db' (stored in database, for serverless)
     ],
 
+    // Telegram bot (Mini App + order notifications). Token from @BotFather.
+    // After saving, open Admin panel -> Sozlamalar -> Telegram -> "Botni ulash".
+    'telegram' => [
+        'bot_token' => '',
+    ],
+
     // Payment providers. Leave keys empty until you sign the contract —
     // empty keys = method is shown as unavailable, NO fake "paid" status is ever set.
     'payments' => [

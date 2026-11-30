@@ -76,6 +76,10 @@ final class EnvConfig
             'catalog_version' => self::env('CATALOG_VERSION'),
             'auth' => ['user_token_ttl_days' => 60, 'admin_token_ttl_hours' => 12, 'max_login_attempts' => 5],
             'uploads' => ['max_size_mb' => 4, 'driver' => self::env('UPLOAD_DRIVER') ?? 'db'],
+            'telegram' => [
+                'bot_token' => self::env('TELEGRAM_BOT_TOKEN') ?? '',
+                'api_base' => self::env('TELEGRAM_API_BASE') ?? '',
+            ],
             'payments' => [
                 'click' => [
                     'enabled' => self::env('CLICK_SERVICE_ID') !== null,

@@ -8,6 +8,7 @@ import type { Order, OrderStatus } from '../lib/types';
 import { useFetch } from '../lib/useFetch';
 import { toast, useConfig, useMyOrders } from '../store';
 import { t } from '../lib/i18n';
+import { inTelegram } from '../lib/telegram';
 
 const STEPS: { s: OrderStatus; label: string; icon: IconName; text: string }[] = [
   { s: 'new', label: 'Buyurtma qabul qilindi', icon: 'receipt', text: 'Operator buyurtmangizni tasdiqlamoqda' },
@@ -202,6 +203,17 @@ export default function OrderTrack() {
             <button className="btn-primary w-full" onClick={pay} disabled={busy}>
               <Icon name="card" size={18} /> {t("{m} orqali to'lash", { m: t(PAYMENT_LABEL[order.payment_method]) })}
             </button>
+          )}
+          {config?.telegram?.bot && !inTelegram() && (order.access_token || token) && order.status !== 'delivered' && order.status !== 'cancelled' && (
+            <a
+              href={`https://t.me/${config.telegram.bot}?start=o_${order.code}_${(order.access_token || token).slice(0, 12)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn w-full bg-[#229ED9] text-white hover:bg-[#1c8cc2]"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.1 1.8 11.6c-1-.3-1-1 .2-1.5l18.5-7.1c.9-.3 1.6.2 1.4 1.3z" /></svg>
+              {t("Holatni Telegram'da kuzatish")}
+            </a>
           )}
           {config?.restaurant.phone && (
             <a href={`tel:${config.restaurant.phone.replace(/\s/g, '')}`} className="btn-ghost w-full">

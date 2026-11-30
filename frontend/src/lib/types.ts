@@ -82,6 +82,7 @@ export interface AppConfig {
   restaurant: { name: string; phone: string; address: string; about: string; lat: number; lng: number };
   /** delivery is measured from the nearest one; older API versions may omit it */
   branches?: Branch[];
+  telegram?: { bot: string | null };
   delivery: {
     enabled: boolean;
     pickup_enabled: boolean;

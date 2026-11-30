@@ -6,6 +6,7 @@ import { Sheet, Spinner } from '../components/ui';
 import { api, ApiError } from '../lib/api';
 import { cn, isValidPhone, maskPhone, money } from '../lib/format';
 import { t } from '../lib/i18n';
+import { telegramInitData, telegramName } from '../lib/telegram';
 import type { Address, Order, PaymentMethod } from '../lib/types';
 import { quoteBody, useQuote } from '../lib/useQuote';
 import { useFetch } from '../lib/useFetch';
@@ -120,7 +121,7 @@ export default function Checkout() {
   const addOrder = useMyOrders((s) => s.add);
   const saved = useFetch<Address[]>(user ? '/account/addresses' : null);
 
-  const [name, setName] = useState(user?.name ?? '');
+  const [name, setName] = useState(user?.name ?? telegramName());
   const [phone, setPhone] = useState(user ? maskPhone(user.phone) : '+998');
   const [parts, setParts] = useState<Parts>(() => parseDetails(address?.details));
   const [comment, setComment] = useState('');
@@ -190,6 +191,7 @@ export default function Checkout() {
         comment: comment.trim() || undefined,
         payment_method: payment,
         expected_total: quote.total,
+        tg_init_data: telegramInitData(),
       });
       const o = res.order;
       addOrder({ code: o.code, token: o.access_token!, created_at: o.created_at, total: o.total });

@@ -3,8 +3,10 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import './index.css';
 import { applyTheme, useTheme } from './lib/theme';
+import { initTelegram } from './lib/telegram';
 
 applyTheme(useTheme.getState().mode);
+initTelegram();
 
 // Lock pinch / double-tap zoom on phones (iOS Safari ignores user-scalable=no).
 // The map keeps its own pinch-zoom.

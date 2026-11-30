@@ -51,7 +51,10 @@ final class OrderService
             'lng' => 'numeric',
             'branch_id' => 'int',
             'city' => 'string|max:40',
+            'tg_init_data' => 'string|max:4096',
         ]);
+        // opened from the Telegram Mini App: status updates go to that chat
+        $tgUser = !empty($data['tg_init_data']) ? Telegram::verifyInitData($data['tg_init_data']) : null;
         if ($data['order_type'] === 'delivery' && empty($data['address'])) {
             throw HttpException::unprocessable('Yetkazib berish manzilini kiriting', ['address' => 'Majburiy maydon']);
         }
@@ -63,7 +66,7 @@ final class OrderService
             );
         }
 
-        $order = Db::transaction(function () use ($input, $data, $authUser) {
+        $order = Db::transaction(function () use ($input, $data, $authUser, $tgUser) {
             $user = null;
             if ($authUser) {
                 // lock user row so concurrent orders cannot double-spend bonuses
@@ -109,6 +112,7 @@ final class OrderService
                 'branch_id' => $quote['branch']['id'] ?: null,
                 'branch_name' => $quote['branch']['name'] ?: null,
                 'branch_address' => $quote['branch']['address'] ?: null,
+                'telegram_chat_id' => $tgUser ? (string)$tgUser['id'] : null,
                 'comment' => $data['comment'] ?? null,
                 'subtotal' => $quote['subtotal'],
                 'discount' => $quote['discount'],
@@ -150,6 +154,7 @@ final class OrderService
             return self::find($orderId);
         });
 
+        Telegram::notifyNewOrder($order);
         $result = ['order' => self::present($order, true)];
         if (in_array($order['payment_method'], ['click', 'payme'], true)) {
             $result['payment_url'] = PaymentGateway::paymentUrl($order);
@@ -167,7 +172,8 @@ final class OrderService
         if (!in_array($status, self::STATUSES, true)) {
             throw HttpException::unprocessable('Noma\'lum status');
         }
-        return Db::transaction(function () use ($orderId, $status, $adminId, $note, $force) {
+        $before = Db::value('SELECT status FROM orders WHERE id = ?', [$orderId]);
+        $updated = Db::transaction(function () use ($orderId, $status, $adminId, $note, $force) {
             $order = Db::one('SELECT * FROM orders WHERE id = ? FOR UPDATE', [$orderId]);
             if (!$order) {
                 throw HttpException::notFound('Buyurtma topilmadi');
@@ -228,6 +234,10 @@ final class OrderService
             }
             return self::find($orderId);
         });
+        if ($before !== $updated['status']) {
+            Telegram::notifyCustomer($updated);
+        }
+        return $updated;
     }
 
     /** Public representation of an order (for customer and admin). */

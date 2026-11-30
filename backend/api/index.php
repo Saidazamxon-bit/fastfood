@@ -13,6 +13,7 @@ use App\Controllers\Admin\SystemController;
 use App\Controllers\Admin\BranchesController;
 use App\Controllers\AuthController;
 use App\Controllers\CatalogController;
+use App\Controllers\TelegramController;
 use App\Controllers\OrderController;
 use App\Core\Auth;
 use App\Core\Config;
@@ -55,6 +56,7 @@ $r->post('/cart/quote', [CatalogController::class, 'quote']);
 
 // ---------- orders
 $r->post('/orders', [OrderController::class, 'create']);
+$r->post('/telegram/webhook', [TelegramController::class, 'webhook']);
 $r->get('/orders/{code}', [OrderController::class, 'show']);
 $r->post('/orders/{code}/cancel', [OrderController::class, 'cancel']);
 $r->post('/orders/{code}/pay', [OrderController::class, 'pay']);
@@ -125,6 +127,9 @@ $r->group('/admin', [Auth::adminMiddleware()], function (Router $r) {
 
     $r->get('/customers', [SystemController::class, 'customers'], $catalog);
     $r->patch('/customers/{id}', [SystemController::class, 'updateCustomer'], $catalog);
+
+    $r->get('/telegram', [TelegramController::class, 'status'], $catalog);
+    $r->post('/telegram/setup', [TelegramController::class, 'setup'], $catalog);
 
     $r->get('/branches', [BranchesController::class, 'index'], $catalog);
     $r->post('/branches', [BranchesController::class, 'store'], $catalog);

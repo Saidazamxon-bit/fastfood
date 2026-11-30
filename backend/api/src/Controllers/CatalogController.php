@@ -46,6 +46,7 @@ final class CatalogController
                 'max_spend_percent' => (int)$s['bonus_max_spend_percent'],
             ],
             'branches' => array_map([\App\Services\Branches::class, 'present'], \App\Services\Branches::active()),
+            'telegram' => ['bot' => \App\Services\Telegram::botUsername() ?: null],
             'working_hours' => Settings::workingHours(),
             'is_open' => Settings::isOpen(),
             'accepting_orders' => $s['accepting_orders'] === '1',

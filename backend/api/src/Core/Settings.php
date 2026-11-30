@@ -28,6 +28,9 @@ final class Settings
         'bonus_max_spend_percent' => '30',
         'accepting_orders' => '1',
         'working_hours' => '{}',
+        'telegram_admin_chats' => '',
+        'telegram_notify_customers' => '1',
+        'telegram_bot_username' => '',
     ];
 
     public const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];

@@ -111,7 +111,18 @@ final class SystemController
             'bonus_max_spend_percent' => 'int|min:0|max:100',
             'accepting_orders' => 'bool',
             'working_hours' => 'array',
+            'telegram_admin_chats' => 'string|max:255',
+            'telegram_notify_customers' => 'bool',
         ]);
+        if (isset($d['telegram_admin_chats'])) {
+            $ids = array_filter(array_map('trim', preg_split('/[\s,;]+/', $d['telegram_admin_chats'])));
+            foreach ($ids as $id) {
+                if (!preg_match('/^-?\d{3,20}$/', $id)) {
+                    throw HttpException::unprocessable("Telegram chat ID faqat raqamlardan iborat bo'lishi kerak", ['telegram_admin_chats' => "Noto'g'ri ID: $id"]);
+                }
+            }
+            $d['telegram_admin_chats'] = implode(',', $ids);
+        }
         $save = [];
         foreach ($d as $k => $v) {
             if ($k === 'working_hours') {

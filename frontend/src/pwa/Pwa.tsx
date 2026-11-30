@@ -3,6 +3,7 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 import Icon from '../components/Icon';
 import { Sheet, Spinner } from '../components/ui';
 import { t } from '../lib/i18n';
+import { inTelegram } from '../lib/telegram';
 
 /**
  * MANDATORY update: when a new version (service worker) is waiting, a full-screen
@@ -149,7 +150,7 @@ export function InstallPrompt() {
 
   useEffect(() => {
     const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone;
-    if (standalone || recentlyDismissed()) return;
+    if (standalone || recentlyDismissed() || inTelegram()) return;
     const handler = (e: Event) => {
       e.preventDefault();
       setEvt(e as BeforeInstallPromptEvent);

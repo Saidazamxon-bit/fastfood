@@ -65,7 +65,7 @@ final class Installer
     }
 
     /** Bump when migrate() gains a step, so every server instance runs it once. */
-    private const MIGRATION = 'm2';
+    private const MIGRATION = 'm3';
 
     /**
      * Additive, idempotent schema changes for databases created by an older version.
@@ -89,7 +89,8 @@ final class Installer
             )");
             $pdo->exec('ALTER TABLE orders ADD COLUMN IF NOT EXISTS branch_id INTEGER NULL,
                 ADD COLUMN IF NOT EXISTS branch_name VARCHAR(100) NULL,
-                ADD COLUMN IF NOT EXISTS branch_address VARCHAR(255) NULL');
+                ADD COLUMN IF NOT EXISTS branch_address VARCHAR(255) NULL,
+                ADD COLUMN IF NOT EXISTS telegram_chat_id VARCHAR(32) NULL');
         } else {
             $pdo->exec("CREATE TABLE IF NOT EXISTS branches (
                 id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -106,7 +107,7 @@ final class Installer
             $have = array_column(Db::all(
                 "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders'"
             ), 'COLUMN_NAME');
-            foreach (['branch_id' => 'INT UNSIGNED NULL', 'branch_name' => 'VARCHAR(100) NULL', 'branch_address' => 'VARCHAR(255) NULL'] as $col => $type) {
+            foreach (['branch_id' => 'INT UNSIGNED NULL', 'branch_name' => 'VARCHAR(100) NULL', 'branch_address' => 'VARCHAR(255) NULL', 'telegram_chat_id' => 'VARCHAR(32) NULL'] as $col => $type) {
                 if (!in_array($col, $have, true)) {
                     $pdo->exec("ALTER TABLE orders ADD COLUMN $col $type");
                 }

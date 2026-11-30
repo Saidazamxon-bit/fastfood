@@ -324,5 +324,6 @@ const dict: Record<string, string> = {
   "Joylashuv yoqilsa, yetkazib berish manzilingizni tezroq topamiz. Bu buyurtma berishni osonlashtiradi.": "With location on we'll find your delivery address faster. It makes ordering easier.",
   "Keyinroq": "Later",
   "Yoqish": "Turn on",
+  "Holatni Telegram'da kuzatish": "Track status in Telegram",
 };
 export default dict;

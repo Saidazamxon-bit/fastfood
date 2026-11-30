@@ -17,7 +17,57 @@ const DAYS: { k: DayKey; label: string }[] = [
 ];
 
 const NUM_KEYS = ['restaurant_lat', 'restaurant_lng', 'delivery_base_fee', 'delivery_free_radius_km', 'delivery_per_km', 'delivery_max_km', 'free_delivery_from', 'min_order_amount', 'delivery_time_min', 'delivery_time_max', 'bonus_percent', 'bonus_max_spend_percent'];
-const BOOL_KEYS = ['delivery_enabled', 'pickup_enabled', 'accepting_orders'];
+const BOOL_KEYS = ['delivery_enabled', 'pickup_enabled', 'accepting_orders', 'telegram_notify_customers'];
+
+/** Bot status + one-click webhook/menu setup; chat IDs and switches are saved with the other settings */
+function TelegramCard({ chats, setChats, notify, setNotify }: { chats: string; setChats: (v: string) => void; notify: boolean; setNotify: (v: boolean) => void }) {
+  const { data, reload } = useFetch<{ enabled: boolean; username: string; app_url: string }>('/admin/telegram');
+  const [busy, setBusy] = useState(false);
+  const connect = async () => {
+    setBusy(true);
+    try {
+      const r = await api.post<{ ok: boolean; username?: string; error?: string | null }>('/admin/telegram/setup', {});
+      if (r.ok) toast(`Bot ulandi: @${r.username}`, 'success');
+      else toast(r.error || "Ulab bo'lmadi", 'error');
+      reload();
+      void useConfig.getState().load();
+    } catch (e) {
+      toast((e as ApiError).message, 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="card space-y-3 p-5">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-semibold">Telegram bot</h2>
+        {data && (
+          <span className={cn('badge', data.username ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-surface text-ink-3 ring-line/10')}>
+            {data.username ? `@${data.username}` : data.enabled ? 'Ulanmagan' : "Token yo'q"}
+          </span>
+        )}
+      </div>
+      {data && !data.enabled ? (
+        <p className="text-xs leading-relaxed text-ink-3">
+          Bot tokeni serverda <code className="rounded bg-surface px-1">TELEGRAM_BOT_TOKEN</code> (Vercel) yoki <code className="rounded bg-surface px-1">api/config.php</code> → telegram.bot_token (PHP hosting) sifatida saqlanadi.
+        </p>
+      ) : (
+        <>
+          <button type="button" className="btn-dark w-full" onClick={connect} disabled={busy}>
+            {busy ? <Spinner /> : <Icon name="refresh" size={16} />} {data?.username ? 'Botni qayta ulash' : 'Botni ulash'}
+          </button>
+          <p className="text-xs leading-relaxed text-ink-3">
+            Webhook, “Menyu” tugmasi (Mini App) va buyruqlarni o'rnatadi. Sayt manzili: <b>{data?.app_url || '—'}</b>
+          </p>
+        </>
+      )}
+      <Field label="Admin chat ID lari" hint="Botga /id yozing — javobdagi raqamni kiriting. Bir nechta bo'lsa vergul bilan. Guruh uchun botni guruhga qo'shib, u yerda /id yozing.">
+        <input className="input" value={chats} onChange={(e) => setChats(e.target.value)} placeholder="123456789, -1001234567890" />
+      </Field>
+      <Toggle checked={notify} onChange={setNotify} label="Mijozlarga buyurtma holatini yuborish" />
+    </section>
+  );
+}
 
 function Admins() {
   const { data, reload } = useFetch<{ id: number; name: string; email: string; role: string; is_active: boolean; last_login_at: string | null }[]>('/admin/admins');
@@ -233,6 +283,12 @@ export default function Settings() {
               Kalitlar xavfsizlik uchun serverdagi <code className="rounded bg-surface px-1">api/config.php</code> faylida saqlanadi. Ulanmagan usullar mijozga "Tez orada" deb ko'rsatiladi va hech qachon soxta "to'langan" holati berilmaydi.
             </p>
           </section>
+          <TelegramCard
+            chats={str('telegram_admin_chats')}
+            setChats={(v) => set('telegram_admin_chats', v)}
+            notify={str('telegram_notify_customers') !== '0'}
+            setNotify={(v) => set('telegram_notify_customers', v ? '1' : '0')}
+          />
         </div>
 
         <ChangePassword />
