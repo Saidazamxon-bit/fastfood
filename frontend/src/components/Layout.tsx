@@ -318,13 +318,14 @@ export default function Layout() {
     <div className="flex min-h-screen flex-col">
       <OfflineBanner />
       <ClosedBanner />
-      <Header />
+      {/* checkout is a focused full-screen flow with its own top bar */}
+      {pathname === '/checkout' ? <div className="pt-safe" /> : <Header />}
       <main className="flex-1">
         <div key={pathname} className="animate-page-in">
           <Outlet />
         </div>
       </main>
-      <Footer />
+      {pathname !== '/checkout' && <Footer />}
       {!hideBottomNav && <BottomNav />}
       <AddressPicker />
       <BranchSheet />

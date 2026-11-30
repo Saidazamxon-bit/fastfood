@@ -176,7 +176,7 @@ export default function Cart() {
         <aside className="space-y-3 lg:sticky lg:top-28 lg:self-start">
           <OrderTypeToggle />
           {orderType === 'delivery' && (
-            <button onClick={openPicker} className="flex w-full items-center gap-3 rounded-3xl bg-card p-4 text-left shadow-card transition hover:shadow-lift">
+            <button onClick={() => openPicker()} className="flex w-full items-center gap-3 rounded-3xl bg-card p-4 text-left shadow-card transition hover:shadow-lift">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600"><Icon name="pin" size={20} /></span>
               <span className="min-w-0 flex-1">
                 <span className="block text-xs text-ink-3">{t('Yetkazib berish manzili')}</span>
@@ -222,7 +222,7 @@ export default function Cart() {
             {error ? (
               <div className="text-sm text-brand-700">
                 <p className="font-medium">{t(error.message)}</p>
-                {error.code === 'out_of_zone' && <button className="btn-soft btn-sm mt-3" onClick={openPicker}>{t("Manzilni o'zgartirish")}</button>}
+                {error.code === 'out_of_zone' && <button className="btn-soft btn-sm mt-3" onClick={() => openPicker()}>{t("Manzilni o'zgartirish")}</button>}
               </div>
             ) : (
               <Summary quote={quote} loading={loading} />

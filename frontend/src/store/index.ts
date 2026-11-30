@@ -202,7 +202,9 @@ interface AddressState {
   current: DeliveryAddress | null;
   pickerOpen: boolean;
   set: (a: DeliveryAddress) => void;
-  openPicker: () => void;
+  /** where the map starts when there is no saved address yet (e.g. the device location) */
+  pickerCenter: { lat: number; lng: number } | null;
+  openPicker: (center?: { lat: number; lng: number }) => void;
   closePicker: () => void;
 }
 export const useAddress = create<AddressState>()(
@@ -211,7 +213,8 @@ export const useAddress = create<AddressState>()(
       current: null,
       pickerOpen: false,
       set: (current) => set({ current, pickerOpen: false }),
-      openPicker: () => set({ pickerOpen: true }),
+      pickerCenter: null,
+      openPicker: (center) => set({ pickerOpen: true, pickerCenter: center ?? null }),
       closePicker: () => set({ pickerOpen: false }),
     }),
     { name: 'ff_address', storage: safeStorage, partialize: (s) => ({ current: s.current }) }

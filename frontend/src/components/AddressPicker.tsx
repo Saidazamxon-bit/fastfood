@@ -251,10 +251,11 @@ export function AddressPickerBody({ initial, onConfirm, pinOnly = false }: { ini
 }
 
 export default function AddressPicker() {
-  const { pickerOpen, closePicker, current, set } = useAddress();
+  const { pickerOpen, closePicker, current, set, pickerCenter } = useAddress();
+  const initial = pickerCenter ? { address: '', lat: pickerCenter.lat, lng: pickerCenter.lng } : current;
   return (
     <Sheet open={pickerOpen} onClose={closePicker} title={t('Yetkazib berish manzili')}>
-      {pickerOpen && <AddressPickerBody initial={current} onConfirm={set} />}
+      {pickerOpen && <AddressPickerBody initial={initial} onConfirm={set} />}
     </Sheet>
   );
 }
