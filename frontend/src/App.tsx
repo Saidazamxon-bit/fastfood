@@ -68,7 +68,7 @@ export default function App() {
 
   // key={lang}: the whole UI re-renders in the new language at once
   return (
-    <BrowserRouter key={lang}>
+    <BrowserRouter key={lang} basename={import.meta.env.BASE_URL.replace(/\/$/, '') || undefined}>
       <Suspense fallback={<PageFallback />}>
         <Routes>
           <Route path="/admin/*" element={<AdminApp />} />

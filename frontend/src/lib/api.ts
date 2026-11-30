@@ -1,4 +1,6 @@
-export const API_BASE: string = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || '/api';
+/** Site base path: '/' normally, '/Appetit/' when the site lives in a sub-folder (APP_BASE at build time) */
+export const BASE_URL: string = import.meta.env.BASE_URL || '/';
+export const API_BASE: string = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || `${BASE_URL}api`;
 
 export class ApiError extends Error {
   status: number;
@@ -93,7 +95,8 @@ export function imageUrl(src: string | null | undefined, width?: number): string
     }
     return src;
   }
-  if (src.startsWith('/img/')) return src; // bundled with the frontend
+  if (src.startsWith('/img/')) return BASE_URL + src.slice(1); // bundled with the frontend
+  if (src.startsWith('/api/')) return API_BASE + src.slice(4); // uploaded media served by the API
   if (src.startsWith('/')) {
     const origin = API_BASE.startsWith('http') ? new URL(API_BASE).origin : '';
     return origin + src;

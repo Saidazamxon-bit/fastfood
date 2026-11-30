@@ -10,8 +10,16 @@ namespace App\Core;
  */
 final class Installer
 {
+    /**
+     * SQL files: api/database (shared-hosting package) or the repository's database/ folder.
+     */
     private static function root(): string
     {
+        foreach ([dirname(__DIR__, 2) . '/database', dirname(__DIR__, 4) . '/database'] as $dir) {
+            if (is_file($dir . '/schema.sql')) {
+                return $dir;
+            }
+        }
         return dirname(__DIR__, 4) . '/database';
     }
 

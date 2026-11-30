@@ -181,7 +181,7 @@ export function InstallPrompt() {
     <>
       <div className="fixed inset-x-3 bottom-24 z-[800] mx-auto max-w-md animate-fade-up md:bottom-6">
         <div className="flex items-center gap-3 rounded-3xl bg-card p-3 shadow-lift ring-1 ring-line/5">
-          <img src="/icons/icon-192.png" alt="" className="h-12 w-12 rounded-2xl" />
+          <img src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" className="h-12 w-12 rounded-2xl" />
           <div className="flex-1">
             <div className="text-sm font-semibold">{t("Appetit ilovasini o'rnating")}</div>
             <div className="text-xs text-ink-3">{t('Tezroq buyurtma va oflayn menyu')}</div>

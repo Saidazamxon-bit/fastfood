@@ -145,7 +145,7 @@ function Shell() {
       ))}
       <div className="mt-auto space-y-1 border-t border-white/10 pt-4">
         <div className="px-1 pb-2"><ThemeSwitcher onDark labels /></div>
-        <a href="/" target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm text-white/70 hover:bg-white/10 hover:text-white">
+        <a href={import.meta.env.BASE_URL} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm text-white/70 hover:bg-white/10 hover:text-white">
           <Icon name="eye" size={18} /> Saytni ko'rish
         </a>
         <div className="px-3 py-2 text-xs text-white/50">

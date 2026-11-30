@@ -2,7 +2,11 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// APP_BASE=/Appetit/ builds the site for a sub-folder of a domain (shared hosting)
+const base = (process.env.APP_BASE || '/').replace(/\/?$/, '/');
+
 export default defineConfig({
+  base,
   plugins: [
     react(),
     VitePWA({
@@ -14,26 +18,26 @@ export default defineConfig({
         short_name: 'Appetit',
         description: 'Philly cheesesteak, burger va kombo to\'plamlarni onlayn buyurtma qiling',
         lang: 'uz',
-        start_url: '/',
-        scope: '/',
+        start_url: base,
+        scope: base,
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#151515',
         theme_color: '#151515',
         categories: ['food', 'shopping'],
         icons: [
-          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: `${base}icons/icon-192.png`, sizes: '192x192', type: 'image/png' },
+          { src: `${base}icons/icon-512.png`, sizes: '512x512', type: 'image/png' },
+          { src: `${base}icons/maskable-512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         shortcuts: [
-          { name: 'Menyu', url: '/menu', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
-          { name: 'Savatcha', url: '/cart', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+          { name: 'Menyu', url: `${base}menu`, icons: [{ src: `${base}icons/icon-192.png`, sizes: '192x192' }] },
+          { name: 'Savatcha', url: `${base}cart`, icons: [{ src: `${base}icons/icon-192.png`, sizes: '192x192' }] },
         ],
       },
       workbox: {
-        navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallback: `${base}index.html`,
+        navigateFallbackDenylist: [new RegExp(`^${base}api/`)],
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         cleanupOutdatedCaches: true,
         // new versions activate immediately; see public/sw-mandatory.js
@@ -42,8 +46,9 @@ export default defineConfig({
           {
             // catalog data: fresh when online, cached copy when offline
             urlPattern: ({ url }) =>
-              url.pathname.startsWith('/api/') &&
-              /^\/api\/(config|home|categories|banners|products)/.test(url.pathname),
+              // runs inside the service worker: derive the site base from its scope
+              url.pathname.startsWith(new URL((globalThis as unknown as { registration: { scope: string } }).registration.scope).pathname + 'api/') &&
+              /\/api\/(config|home|categories|banners|products)/.test(url.pathname),
             handler: 'NetworkFirst',
             method: 'GET',
             options: {
@@ -56,7 +61,7 @@ export default defineConfig({
           {
             urlPattern: ({ url, request }) =>
               request.destination === 'image' &&
-              (url.hostname === 'images.unsplash.com' || url.pathname.startsWith('/api/uploads/') || url.pathname.startsWith('/img/')),
+              (url.hostname === 'images.unsplash.com' || /\/api\/media\/|\/api\/uploads\/|\/img\//.test(url.pathname)),
             handler: 'CacheFirst',
             options: {
               cacheName: 'images',
