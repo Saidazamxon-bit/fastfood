@@ -78,8 +78,8 @@
 .dark .skeleton::after { --tw-gradient-via: rgb(255 255 255 / .06) var(--tw-gradient-via-position); }
 .dark .text-brand-600, .dark .text-brand-700 { color: #f2574a; }
 .dark .hover\:text-brand-700:hover { color: #ff7366; }
-.dark .bg-brand-50 { background-color: rgb(219 43 28 / .16); }
-.dark .ring-brand-200 { --tw-ring-color: rgb(219 43 28 / .35); }
+.dark .bg-brand-50 { background-color: rgb(230 50 38 / .16); }
+.dark .ring-brand-200 { --tw-ring-color: rgb(230 50 38 / .35); }
 .dark .bg-emerald-50 { background-color: rgb(16 185 129 / .14); }
 .dark .text-emerald-700, .dark .text-emerald-800 { color: #6ee7b7; }
 .dark .ring-emerald-200 { --tw-ring-color: rgb(16 185 129 / .3); }

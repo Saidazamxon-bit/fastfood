@@ -62,7 +62,9 @@ final class CatalogController
     {
         $rows = Db::all(
             'SELECT c.id, c.name, c.slug, c.icon, c.image,
-                (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND p.is_active = 1) AS products_count
+                (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND p.is_active = 1) AS products_count,
+                (SELECT p.image FROM products p WHERE p.category_id = c.id AND p.is_active = 1 AND p.image IS NOT NULL
+                  ORDER BY p.is_popular DESC, p.sold_count DESC LIMIT 1) AS cover
              FROM categories c WHERE c.is_active = 1 ORDER BY c.sort_order, c.id'
         );
         return array_map(static fn($c) => ['id' => (int)$c['id'], 'products_count' => (int)$c['products_count']] + $c, $rows);
@@ -162,6 +164,10 @@ final class CatalogController
             'SELECT ' . self::PRODUCT_LIST_COLS . ' FROM products p JOIN categories c ON c.id = p.category_id
              WHERE p.is_active = 1 AND c.is_active = 1 ORDER BY p.sold_count DESC LIMIT 8'
         );
+        $fresh = Db::all(
+            'SELECT ' . self::PRODUCT_LIST_COLS . ', p.description FROM products p JOIN categories c ON c.id = p.category_id
+             WHERE p.is_active = 1 AND c.is_active = 1 AND p.is_new = 1 ORDER BY p.sort_order, p.id LIMIT 6'
+        );
         $deals = Db::all(
             'SELECT ' . self::PRODUCT_LIST_COLS . ' FROM products p JOIN categories c ON c.id = p.category_id
              WHERE p.is_active = 1 AND c.is_active = 1 AND p.old_price IS NOT NULL AND p.old_price > p.price ORDER BY p.sort_order LIMIT 6'
@@ -176,6 +182,7 @@ final class CatalogController
             'popular' => array_map(fn($r) => $this->castListItem($r), $popular),
             'bestsellers' => array_map(fn($r) => $this->castListItem($r), $best),
             'deals' => array_map(fn($r) => $this->castListItem($r), $deals),
+            'fresh' => array_map(fn($r) => $this->castListItem($r), $fresh),
             'stats' => [
                 'delivered_orders' => (int)($stats['orders'] ?? 0),
                 'avg_rating' => (float)($stats['rating'] ?? 0),

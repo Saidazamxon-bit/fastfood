@@ -18,8 +18,14 @@ export default function Promotions() {
       <h1 className="text-3xl font-bold tracking-tight">Aksiyalar va takliflar</h1>
       <p className="mt-1 text-sm text-ink-3">Promo-kodlarni savatchada kiriting — chegirma server tomonidan avtomatik hisoblanadi.</p>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {!data ? Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-52 rounded-4xl" />) : data.banners.map((b) => <BannerCard key={b.id} b={b} />)}
+      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+        {!data
+          ? Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-[248px] rounded-[28px]" />)
+          : data.banners.map((b) => (
+              <div key={b.id} className="h-[248px]">
+                <BannerCard b={b} />
+              </div>
+            ))}
       </div>
 
       {config && (

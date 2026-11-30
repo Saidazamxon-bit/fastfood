@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon';
 import { ProductGrid } from '../components/ProductCard';
-import { EmptyState, ErrorState, Skeleton } from '../components/ui';
+import { EmptyState, ErrorState, FoodImage, Skeleton } from '../components/ui';
 import { cn } from '../lib/format';
 import type { Category, ProductListItem } from '../lib/types';
 import { useFetch } from '../lib/useFetch';
@@ -49,44 +49,68 @@ export default function Menu() {
   const activeCat = cats.data?.find((c) => c.slug === category);
 
   return (
-    <div className="container-x pt-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="container-x pt-4 sm:pt-6">
+      <div className="flex items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">{activeCat ? activeCat.name : 'Menyu'}</h1>
-          <p className="mt-1 text-sm text-ink-3">Hammasi buyurtmadan keyin tayyorlanadi</p>
+          <h1 className="text-[26px] font-bold tracking-tight sm:text-3xl">{activeCat ? activeCat.name : 'Menyu'}</h1>
+          <p className="mt-0.5 text-[13px] text-ink-3 sm:text-sm">Hammasi buyurtmadan keyin tayyorlanadi</p>
         </div>
-        <div className="flex gap-2">
-          <div className="relative flex-1 sm:w-72">
-            <Icon name="search" size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-3" />
-            <input value={q} onChange={(e) => update('q', e.target.value)} placeholder="Qidirish" className="input bg-card pl-11 shadow-card" aria-label="Menyudan qidirish" />
-            {q && (
-              <button onClick={() => update('q', '')} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-3" aria-label="Tozalash">
-                <Icon name="x" size={16} />
-              </button>
-            )}
-          </div>
-          <select value={sort} onChange={(e) => update('sort', e.target.value)} className="input w-auto bg-card pr-8 shadow-card" aria-label="Saralash">
+      </div>
+
+      <div className="mt-4 flex gap-2">
+        <div className="relative flex-1">
+          <Icon name="search" size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-4" />
+          <input
+            value={q}
+            onChange={(e) => update('q', e.target.value)}
+            placeholder="Burger, lavash, cheesesteak..."
+            className="input h-12 rounded-2xl bg-card pl-11 pr-10 shadow-card"
+            aria-label="Menyudan qidirish"
+            enterKeyHint="search"
+          />
+          {q && (
+            <button onClick={() => update('q', '')} className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-ink-3 hover:bg-surface" aria-label="Tozalash">
+              <Icon name="x" size={16} />
+            </button>
+          )}
+        </div>
+        <label className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-card shadow-card sm:w-52" title="Saralash">
+          <Icon name="filter" size={18} className="pointer-events-none text-ink-2 sm:hidden" />
+          <select
+            value={sort}
+            onChange={(e) => update('sort', e.target.value)}
+            className="absolute inset-0 h-full w-12 cursor-pointer appearance-none bg-transparent opacity-0 sm:static sm:w-full sm:rounded-2xl sm:px-4 sm:text-sm sm:opacity-100 sm:focus:outline-none"
+            aria-label="Saralash"
+          >
             {SORTS.map((s) => (
               <option key={s.v} value={s.v}>{s.label}</option>
             ))}
           </select>
-        </div>
+          {sort && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-brand-600 sm:hidden" />}
+        </label>
       </div>
 
-      <div className="sticky top-16 z-[600] -mx-4 mt-5 bg-surface/90 px-4 py-3 backdrop-blur-xl md:top-20">
+      <div className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-[600] -mx-4 mt-3 bg-surface/90 px-4 py-2.5 backdrop-blur-xl sm:-mx-6 sm:px-6 md:top-[76px] lg:mx-0 lg:px-0">
         <div className="no-scrollbar flex gap-2 overflow-x-auto">
-          <button onClick={() => update('category', '')} className={cn('chip', !category ? 'bg-ink text-paper' : 'bg-card text-ink-2 shadow-card hover:bg-surface-2')}>
+          <button
+            onClick={() => update('category', '')}
+            className={cn('chip h-11 pl-1.5 pr-4', !category ? 'bg-ink text-paper' : 'bg-card text-ink-2 shadow-card hover:bg-surface-2')}
+          >
+            <span className={cn('grid h-8 w-8 place-items-center rounded-full', !category ? 'bg-paper/15' : 'bg-surface')}>
+              <Icon name="grid" size={16} />
+            </span>
             Barchasi
           </button>
           {!cats.data
-            ? Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-10 w-28 shrink-0 rounded-full" />)
+            ? Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-11 w-32 shrink-0 rounded-full" />)
             : cats.data.map((c) => (
                 <button
                   key={c.id}
                   onClick={() => update('category', c.slug)}
-                  className={cn('chip', category === c.slug ? 'bg-brand-600 text-white shadow-brand' : 'bg-card text-ink-2 shadow-card hover:bg-surface-2')}
+                  className={cn('chip h-11 pl-1.5 pr-4', category === c.slug ? 'bg-brand-600 text-white shadow-brand' : 'bg-card text-ink-2 shadow-card hover:bg-surface-2')}
                 >
-                  <span className="text-base leading-none">{c.icon}</span> {c.name}
+                  <FoodImage src={c.cover ?? null} alt="" width={96} category={c.slug} className="h-8 w-8 shrink-0 rounded-full [&_span]:text-base" />
+                  {c.name}
                 </button>
               ))}
         </div>
@@ -98,12 +122,13 @@ export default function Menu() {
         ) : filtered && filtered.length === 0 ? (
           <EmptyState icon="search" title="Hech narsa topilmadi" text="Boshqa so'z bilan qidirib ko'ring yoki kategoriyani o'zgartiring." action={<button className="btn-dark" onClick={() => setParams({})}>Filtrni tozalash</button>} />
         ) : grouped ? (
-          <div className="space-y-10">
+          <div className="space-y-9">
             {grouped.map(({ c, items }) => (
               <section key={c.id} id={c.slug}>
-                <h2 className="section-title mb-4 flex items-center gap-2">
-                  <span>{c.icon}</span> {c.name}
-                </h2>
+                <div className="mb-3.5 flex items-baseline justify-between">
+                  <h2 className="text-[21px] font-bold tracking-tight sm:text-2xl">{c.name}</h2>
+                  <button onClick={() => update('category', c.slug)} className="text-sm font-semibold text-brand-600">{items.length} ta</button>
+                </div>
                 <ProductGrid products={items} />
               </section>
             ))}

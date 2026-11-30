@@ -3,7 +3,7 @@ import { money, cn } from '../lib/format';
 import type { ProductListItem } from '../lib/types';
 import { toast, useAuth, useCart } from '../store';
 import Icon from './Icon';
-import { FoodImage, Skeleton, Stars } from './ui';
+import { FoodImage, Skeleton } from './ui';
 
 export function useQuickAdd() {
   const add = useCart((s) => s.add);
@@ -52,68 +52,70 @@ export function FavButton({ productId, className }: { productId: number; classNa
   );
 }
 
-export default function ProductCard({ product: p, priority, vertical }: { product: ProductListItem; priority?: boolean; vertical?: boolean }) {
-  const quickAdd = useQuickAdd();
-  const discount = p.old_price && p.old_price > p.price ? Math.round((1 - p.price / p.old_price) * 100) : 0;
+export function discountPct(p: { price: number; old_price: number | null }) {
+  return p.old_price && p.old_price > p.price ? Math.round((1 - p.price / p.old_price) * 100) : 0;
+}
 
+export function AddButton({ p, size = 'md' }: { p: ProductListItem; size?: 'sm' | 'md' }) {
+  const quickAdd = useQuickAdd();
+  if (!p.is_available) return <span className="rounded-full bg-surface px-2.5 py-1 text-[11px] font-medium text-ink-3">Tugagan</span>;
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        quickAdd(p);
+      }}
+      className={cn(
+        'grid shrink-0 place-items-center rounded-full bg-brand-600 text-white shadow-brand transition hover:bg-brand-700 active:scale-90',
+        size === 'sm' ? 'h-9 w-9' : 'h-10 w-10'
+      )}
+      aria-label={`${p.name} — savatchaga qo'shish`}
+    >
+      <Icon name="plus" size={size === 'sm' ? 18 : 20} strokeWidth={2.4} />
+    </button>
+  );
+}
+
+/**
+ * Vertical product card — used in grids (2 columns on phones) and horizontal carousels.
+ * `vertical` is kept for backwards compatibility (all cards are vertical now).
+ */
+export default function ProductCard({ product: p, priority }: { product: ProductListItem; priority?: boolean; vertical?: boolean }) {
+  const discount = discountPct(p);
   return (
     <Link
       to={`/product/${p.slug}`}
       className={cn(
-        'group relative flex rounded-3xl bg-card shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lift',
-        vertical ? 'h-full flex-col' : 'gap-4 p-3 sm:flex-col sm:gap-0 sm:p-0',
+        'group relative flex h-full flex-col overflow-hidden rounded-3xl bg-card shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lift active:scale-[.99]',
         !p.is_available && 'opacity-70'
       )}
     >
-      <div className={cn('relative shrink-0', vertical ? 'w-full' : 'w-32 sm:w-full')}>
+      <div className="relative p-2 pb-0">
         <FoodImage
           src={p.image}
           alt={p.name}
           width={600}
           eager={priority}
           category={p.category_slug}
-          className={cn(
-            'w-full [&_img]:transition-transform [&_img]:duration-500 group-hover:[&_img]:scale-105',
-            vertical ? 'aspect-[4/3] rounded-t-3xl' : 'aspect-square rounded-2xl sm:aspect-[4/3] sm:rounded-b-none sm:rounded-t-3xl'
-          )}
+          className="aspect-square w-full rounded-[20px] sm:aspect-[4/3] [&_img]:transition-transform [&_img]:duration-500 group-hover:[&_img]:scale-105"
         />
-        <div className="absolute left-2 top-2 flex flex-col gap-1 sm:left-3 sm:top-3">
+        <div className="absolute left-4 top-4 flex flex-col items-start gap-1">
           {discount > 0 && <span className="badge bg-brand-600 text-white ring-brand-600">-{discount}%</span>}
-          {p.is_new && <span className="badge bg-ink text-paper ring-ink">Yangi</span>}
+          {p.is_new && <span className="badge bg-card text-ink ring-line/10">Yangi</span>}
         </div>
-        <FavButton productId={p.id} className={cn('absolute right-2 top-2 sm:right-3 sm:top-3', vertical ? 'right-3 top-3' : 'hidden sm:inline-grid')} />
+        <FavButton productId={p.id} className="absolute right-4 top-4 h-8 w-8" />
       </div>
-
-      <div className={cn('flex min-w-0 flex-1 flex-col', vertical ? 'p-4 pt-3' : 'py-1 sm:p-4 sm:pt-3')}>
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug">{p.name}</h3>
-        </div>
-        {p.short_description && <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-3">{p.short_description}</p>}
-        <div className="mt-1.5 flex items-center gap-2">
-          <Stars value={p.rating} />
-          {p.weight && <span className="text-xs text-ink-4">· {p.weight}</span>}
-        </div>
+      <div className="flex flex-1 flex-col p-3 pt-2.5 sm:p-4 sm:pt-3">
+        <h3 className="line-clamp-2 text-[14px] font-semibold leading-snug sm:text-[15px]">{p.name}</h3>
+        {p.short_description && <p className="mt-0.5 line-clamp-1 text-xs text-ink-3 sm:line-clamp-2">{p.short_description}</p>}
         <div className="mt-auto flex items-end justify-between gap-2 pt-3">
-          <div className="leading-tight">
-            {discount > 0 && <div className="text-xs text-ink-4 line-through">{money(p.old_price!)}</div>}
-            <div className="text-base font-semibold">{money(p.price)}</div>
+          <div className="min-w-0 leading-tight">
+            {discount > 0 && <div className="text-[11px] text-ink-4 line-through">{money(p.old_price!)}</div>}
+            <div className={cn('truncate text-[15px] font-bold', discount > 0 && 'text-brand-600')}>{money(p.price)}</div>
           </div>
-          {p.is_available ? (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                quickAdd(p);
-              }}
-              className="grid h-10 w-10 place-items-center rounded-full bg-brand-600 text-white shadow-brand transition hover:bg-brand-700 active:scale-90"
-              aria-label={`${p.name} — savatchaga qo'shish`}
-            >
-              <Icon name="plus" size={20} strokeWidth={2.4} />
-            </button>
-          ) : (
-            <span className="rounded-full bg-surface px-3 py-1.5 text-xs font-medium text-ink-3">Tugagan</span>
-          )}
+          <AddButton p={p} size="sm" />
         </div>
       </div>
     </Link>
@@ -122,15 +124,14 @@ export default function ProductCard({ product: p, priority, vertical }: { produc
 
 export function ProductCardSkeleton() {
   return (
-    <div className="flex gap-4 rounded-3xl bg-card p-3 shadow-card sm:flex-col sm:gap-0 sm:p-0">
-      <Skeleton className="aspect-square w-32 shrink-0 sm:aspect-[4/3] sm:w-full sm:rounded-b-none sm:rounded-t-3xl" />
-      <div className="flex flex-1 flex-col gap-2 py-1 sm:p-4">
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-3 w-full" />
-        <Skeleton className="h-3 w-1/2" />
-        <div className="mt-auto flex items-center justify-between pt-3">
-          <Skeleton className="h-5 w-24" />
-          <Skeleton className="h-10 w-10 rounded-full" />
+    <div className="flex flex-col overflow-hidden rounded-3xl bg-card p-2 shadow-card">
+      <Skeleton className="aspect-square w-full rounded-[20px] sm:aspect-[4/3]" />
+      <div className="space-y-2 p-1.5 pt-3">
+        <Skeleton className="h-4 w-4/5" />
+        <Skeleton className="h-3 w-3/5" />
+        <div className="flex items-center justify-between pt-2">
+          <Skeleton className="h-5 w-20" />
+          <Skeleton className="h-9 w-9 rounded-full" />
         </div>
       </div>
     </div>
@@ -139,7 +140,7 @@ export function ProductCardSkeleton() {
 
 export function ProductGrid({ products, loading, count = 8 }: { products?: ProductListItem[] | null; loading?: boolean; count?: number }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
       {loading && !products
         ? Array.from({ length: count }, (_, i) => <ProductCardSkeleton key={i} />)
         : products?.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 4} />)}

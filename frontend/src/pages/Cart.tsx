@@ -95,6 +95,15 @@ export default function Cart() {
     );
   }
 
+  const canCheckout = !!quote && !error && quote.can_order && !loading;
+  const goCheckout = () => {
+    if (orderType === 'delivery' && !address) {
+      openPicker();
+      return;
+    }
+    navigate('/checkout');
+  };
+
   const freeLeft = quote && orderType === 'delivery' && quote.free_delivery_from > 0 && quote.delivery_fee > 0 ? quote.free_delivery_from - (quote.subtotal - quote.discount) : 0;
 
   return (
@@ -216,21 +225,25 @@ export default function Cart() {
             {quote?.warnings.map((w) => (
               <p key={w.code} className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">{w.message}</p>
             ))}
-            <button
-              className="btn-primary mt-4 w-full py-3.5 text-base"
-              disabled={!quote || !!error || !quote.can_order || loading}
-              onClick={() => {
-                if (orderType === 'delivery' && !address) {
-                  openPicker();
-                  return;
-                }
-                navigate('/checkout');
-              }}
-            >
+            <button className="btn-primary mt-4 hidden w-full py-3.5 text-base md:flex" disabled={!canCheckout} onClick={goCheckout}>
               Rasmiylashtirish <Icon name="right" size={18} />
             </button>
           </div>
         </aside>
+      </div>
+
+      {/* phone: checkout bar pinned above the tab bar */}
+      <div className="h-24 md:hidden" aria-hidden="true" />
+      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-[650] border-t border-line/5 bg-card/95 px-4 py-3 backdrop-blur-xl md:hidden">
+        <div className="mx-auto flex max-w-lg items-center gap-3">
+          <div className="min-w-0 leading-tight">
+            <div className="text-[11px] text-ink-3">Jami{quote?.bonus_earned ? ` · +${money(quote.bonus_earned)} bonus` : ''}</div>
+            <div className="truncate text-lg font-bold tabular-nums">{quote ? money(quote.total) : '—'}</div>
+          </div>
+          <button className="btn-primary ml-auto flex-1 py-3.5 text-[15px]" disabled={!canCheckout} onClick={goCheckout}>
+            Rasmiylashtirish <Icon name="right" size={18} />
+          </button>
+        </div>
       </div>
     </div>
   );

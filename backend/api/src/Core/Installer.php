@@ -84,6 +84,9 @@ final class Installer
                 return;
             }
             $pdo->beginTransaction();
+            // remember links so products that keep their id stay connected
+            $favs = Db::all('SELECT user_id, product_id, created_at FROM favorites');
+            $links = Db::all('SELECT id, product_id FROM order_items WHERE product_id IS NOT NULL');
             $pdo->exec('UPDATE order_items SET product_id = NULL WHERE product_id IS NOT NULL');
             foreach (['favorites', 'banners', 'product_options', 'products', 'categories'] as $t) {
                 $pdo->exec("DELETE FROM $t");
@@ -91,6 +94,17 @@ final class Installer
             $pdo->exec($pg ? SqlDialect::toPg($sql) : $sql);
             if ($pg) {
                 $pdo->exec(SqlDialect::pgResetSequences());
+            }
+            $exists = array_flip(array_map('intval', array_column(Db::all('SELECT id FROM products'), 'id')));
+            foreach ($favs as $f) {
+                if (isset($exists[(int)$f['product_id']])) {
+                    Db::insertIgnore('favorites', ['user_id' => (int)$f['user_id'], 'product_id' => (int)$f['product_id'], 'created_at' => $f['created_at']]);
+                }
+            }
+            foreach ($links as $l) {
+                if (isset($exists[(int)$l['product_id']])) {
+                    Db::query('UPDATE order_items SET product_id = ? WHERE id = ?', [(int)$l['product_id'], (int)$l['id']]);
+                }
             }
             // brand name/about only if still the old demo defaults
             foreach (self::brandDefaults($seed) as $k => $v) {

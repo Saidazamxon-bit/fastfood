@@ -5,6 +5,7 @@ export interface Category {
   icon: string | null;
   image: string | null;
   products_count: number;
+  cover?: string | null;
 }
 
 export interface ProductListItem {
@@ -60,6 +61,7 @@ export interface HomeData {
   popular: ProductListItem[];
   bestsellers: ProductListItem[];
   deals: ProductListItem[];
+  fresh: (ProductListItem & { description?: string | null })[];
   stats: { delivered_orders: number; avg_rating: number; products: number };
 }
 

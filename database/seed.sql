@@ -18,13 +18,15 @@ INSERT INTO addresses (user_id, label, address, details, lat, lng, is_default) V
 
 -- @catalog-begin (menu, options, banners — re-applied by CATALOG_VERSION without touching orders/customers)
 INSERT INTO categories (id, name, slug, icon, sort_order) VALUES
-(1, 'Cheesesteak', 'cheesesteak', '🥪', 1),
-(2, 'Burger', 'burger', '🍔', 2),
-(3, 'Hot-dog', 'hot-dog', '🌭', 3),
-(4, 'Fri va snacks', 'snacks', '🍟', 4),
-(5, 'Ichimliklar', 'drinks', '🥤', 5),
-(6, 'Souslar', 'sauces', '🥫', 6),
-(7, 'Kombo', 'combo', '🍱', 7);
+(1, 'Sendvichlar', 'sendvich', '🥪', 4),
+(2, 'Burgerlar', 'burger', '🍔', 1),
+(3, 'Hot-dog', 'hot-dog', '🌭', 5),
+(4, 'Fri va gazaklar', 'snacks', '🍟', 6),
+(5, 'Ichimliklar', 'drinks', '🥤', 7),
+(6, 'Souslar', 'sauces', '🥫', 9),
+(7, 'Kombo', 'combo', '🍱', 8),
+(8, 'Lavashlar', 'lavash', '🌯', 2),
+(9, 'Pitsalar', 'pizza', '🍕', 3);
 
 INSERT INTO products (id, category_id, name, slug, short_description, description, ingredients, price, old_price, image, weight, calories, rating, rating_count, sold_count, is_popular, is_new, sort_order) VALUES
 (1, 1, 'Classic Philly Cheesesteak', 'classic-philly-cheesesteak', 'Yupqa mol go''shti, eritilgan pishloq, qovurilgan piyoz', 'Grilda qovurilgan yupqa to''g''ralgan mol go''shti, qovurilgan piyoz va bolgar qalampiri, ustidan mo''l eritilgan pishloq. Hammasi tashqarisi qarsildoq, ichi yumshoq bulochkada.', '["Mol go''shti","Eritilgan pishloq","Qovurilgan piyoz","Bolgar qalampiri","Firmaviy sous","Bulochka"]', 58000, 64000, '/img/menu/classic-cheesesteak.jpg', '320 g', 780, 4.9, 1840, 5120, 1, 0, 1),
@@ -55,7 +57,14 @@ INSERT INTO products (id, category_id, name, slug, short_description, descriptio
 
 (21, 7, 'Cheesesteak kombo', 'cheesesteak-kombo', 'Classic cheesesteak + fri + ichimlik', 'Classic Philly Cheesesteak, o''rtacha kartoshka fri, 0.5 L ichimlik va pishloqli sous. Eng ko''p buyurtma qilinadigan to''plam.', '["Classic Philly Cheesesteak","Kartoshka fri","Coca-Cola 0.5 L","Pishloqli sous"]', 75000, 86000, '/img/menu/cheesesteak-kombo.jpg', '750 g', 1350, 4.9, 1210, 3300, 1, 1, 1),
 (22, 7, 'Burger kombo', 'burger-kombo', 'Cheeseburger + fri + ichimlik', 'Cheeseburger, o''rtacha kartoshka fri, 0.5 L ichimlik va sous. Tejamkor tushlik.', '["Cheeseburger","Kartoshka fri","Coca-Cola 0.5 L","Sous"]', 55000, 63000, '/img/menu/burger-kombo.jpg', '650 g', 1150, 4.9, 1730, 4100, 1, 0, 2),
-(23, 7, 'Do''stlar kombosi', 'dostlar-kombosi', '4 kishilik to''plam', '2 ta Classic Cheesesteak, 2 ta Double Patty Burger, 2 ta katta fri, 6 dona qanotcha, 4 ta ichimlik va 4 ta sous.', '["Classic Cheesesteak x2","Double Patty Burger x2","Fri x2","Qanotchalar 6 dona","Ichimlik x4","Sous x4"]', 269000, 309000, '/img/menu/dostlar-kombosi.jpg', '2.6 kg', 5200, 4.9, 520, 830, 0, 1, 3);
+(23, 7, 'Do''stlar kombosi', 'dostlar-kombosi', '4 kishilik to''plam', '2 ta Classic Cheesesteak, 2 ta Double Patty Burger, 2 ta katta fri, 6 dona qanotcha, 4 ta ichimlik va 4 ta sous.', '["Classic Cheesesteak x2","Double Patty Burger x2","Fri x2","Qanotchalar 6 dona","Ichimlik x4","Sous x4"]', 269000, 309000, '/img/menu/dostlar-kombosi.jpg', '2.6 kg', 5200, 4.9, 520, 830, 0, 1, 3),
+
+(24, 8, 'Lavash klassik', 'lavash-klassik', 'Mol go''shti, fri va maxsus sous', 'Yupqa lavash ichida mayda to''g''ralgan mol go''shti, kartoshka fri, pomidor, bodring va firmaviy sous.', '["Lavash","Mol go''shti","Kartoshka fri","Pomidor","Bodring","Firmaviy sous"]', 34000, NULL, '/img/menu/lavash-klassik.jpg', '350 g', 690, 4.9, 2140, 5230, 1, 0, 1),
+(25, 8, 'Tovuqli lavash', 'tovuqli-lavash', 'Tovuq go''shti va chesnokli sous', 'Grilda pishgan tovuq, yangi sabzavotlar, kartoshka fri va chesnokli sous.', '["Lavash","Tovuq go''shti","Kartoshka fri","Pomidor","Bodring","Chesnokli sous"]', 31000, NULL, '/img/menu/tovuqli-lavash.jpg', '330 g', 610, 4.8, 1320, 3900, 0, 0, 2),
+(26, 8, 'Pishloqli lavash', 'pishloqli-lavash', 'Ikki karra pishloq bilan', 'Mol go''shti, mozzarella va cheddar pishlog''i, achchiq jalapeno — pishloq ishqibozlari uchun.', '["Lavash","Mol go''shti","Mozzarella","Cheddar","Jalapeno","Sous"]', 38000, NULL, '/img/menu/pishloqli-lavash.jpg', '370 g', 760, 4.7, 588, 1480, 0, 1, 3),
+(27, 9, 'Pepperoni', 'pepperoni', 'Pepperoni kolbasasi va mozzarella', 'Yupqa xamir, pomidor sousi, ko''p mozzarella va achchiqroq pepperoni.', '["Xamir","Pomidor sousi","Mozzarella","Pepperoni"]', 69000, NULL, '/img/menu/pepperoni.jpg', '25 sm', 980, 4.9, 870, 2050, 1, 0, 1),
+(28, 9, 'Margarita', 'margarita', 'Pomidor, mozzarella, rayhon', 'Klassik italyan pitsasi: pomidor sousi, mozzarella va yangi rayhon.', '["Xamir","Pomidor sousi","Mozzarella","Rayhon"]', 59000, NULL, '/img/menu/margarita.jpg', '25 sm', 820, 4.7, 455, 1190, 0, 0, 2),
+(29, 9, 'Go''shtli pitsa', 'goshtli-pitsa', 'To''rt xil go''sht', 'Mol go''shti, tovuq, pepperoni va kurka bekoni, mozzarella va BBQ sous.', '["Xamir","BBQ sous","Mol go''shti","Tovuq","Pepperoni","Bekon","Mozzarella"]', 79000, 85000, '/img/menu/goshtli-pizza.jpg', '25 sm', 1120, 4.8, 390, 940, 0, 1, 3);
 
 -- Sizes / extras / sauces
 -- Cheesesteak
@@ -133,6 +142,37 @@ JOIN (
 ) o
 WHERE p.category_id = 5;
 
+-- Lavash
+INSERT INTO product_options (product_id, type, name, price, is_default, sort_order)
+SELECT p.id, o.type, o.name, o.price, o.is_default, o.sort_order FROM products p
+JOIN (
+  SELECT 'size' type, 'Standart' name, 0 price, 1 is_default, 1 sort_order UNION ALL
+  SELECT 'size', 'Katta', 10000, 0, 2 UNION ALL
+  SELECT 'extra', 'Pishloq', 5000, 0, 1 UNION ALL
+  SELECT 'extra', 'Qo''shimcha go''sht', 12000, 0, 2 UNION ALL
+  SELECT 'extra', 'Jalapeno', 4000, 0, 3 UNION ALL
+  SELECT 'sauce', 'Firmaviy', 0, 1, 1 UNION ALL
+  SELECT 'sauce', 'Achchiq', 0, 0, 2 UNION ALL
+  SELECT 'sauce', 'Pishloqli', 3000, 0, 3
+) o
+WHERE p.category_id = 8;
+
+-- Pizza
+INSERT INTO product_options (product_id, type, name, price, is_default, sort_order)
+SELECT p.id, o.type, o.name, o.price, o.is_default, o.sort_order FROM products p
+JOIN (
+  SELECT 'size' type, '25 sm' name, 0 price, 1 is_default, 1 sort_order UNION ALL
+  SELECT 'size', '30 sm', 20000, 0, 2 UNION ALL
+  SELECT 'size', '35 sm', 38000, 0, 3 UNION ALL
+  SELECT 'extra', 'Qo''shimcha mozzarella', 9000, 0, 1 UNION ALL
+  SELECT 'extra', 'Qo''ziqorin', 6000, 0, 2 UNION ALL
+  SELECT 'extra', 'Pishloqli bort', 15000, 0, 3 UNION ALL
+  SELECT 'sauce', 'Sous kerak emas', 0, 1, 1 UNION ALL
+  SELECT 'sauce', 'Ranch', 3000, 0, 2 UNION ALL
+  SELECT 'sauce', 'Chesnokli', 3000, 0, 3
+) o
+WHERE p.category_id = 9;
+
 -- Combos
 INSERT INTO product_options (product_id, type, name, price, is_default, sort_order) VALUES
 (21, 'sauce', 'Pishloqli', 0, 1, 1), (21, 'sauce', 'Chesnokli', 0, 0, 2), (21, 'sauce', 'Achchiq', 0, 0, 3),
@@ -141,9 +181,9 @@ INSERT INTO product_options (product_id, type, name, price, is_default, sort_ord
 (22, 'extra', 'Fri o''rniga nagets', 8000, 0, 1), (22, 'extra', 'Milkshake bilan', 12000, 0, 2);
 
 INSERT INTO banners (title, subtitle, badge, image, link, bg_color, sort_order) VALUES
-('Classic Philly Cheesesteak', 'Yupqa mol go''shti, eritilgan pishloq va qarsildoq bulochka', 'HIT', '/img/menu/classic-cheesesteak.jpg', '/product/classic-philly-cheesesteak', '#151515', 1),
-('Birinchi buyurtmaga 20% chegirma', 'Promo-kod: SALOM20 — savatchada kiriting', 'PROMO', '/img/menu/cheesesteak-kombo.jpg', '/menu', '#DB2B1C', 2),
-('150 000 so''mdan bepul yetkazish', 'Shahar bo''ylab 30–40 daqiqada', 'BEPUL', '/img/menu/banner-3.jpg', '/menu?category=combo', '#7A1A10', 3);
+('Haqiqiy [Philly cheesesteak]', 'Yupqa mol go''shti, mo''l eritilgan pishloq va qarsildoq bulochka', 'HIT', '/img/menu/classic-cheesesteak.jpg', '/product/classic-philly-cheesesteak', '#151515', 1),
+('Birinchi buyurtmaga [20% chegirma]', 'Promo-kod SALOM20 ni savatchada kiriting va darhol tejang', 'PROMO', '/img/menu/cheesesteak-kombo.jpg', '/menu', '#DB2B1C', 2),
+('[Bepul yetkazish] 150 000 so''mdan', 'Kombo to''plamlarni buyurtma qiling — shahar bo''ylab 30–40 daqiqada', 'BEPUL', '/img/menu/banner-3.jpg', '/menu?category=combo', '#7A1A10', 3);
 
 -- @catalog-end
 

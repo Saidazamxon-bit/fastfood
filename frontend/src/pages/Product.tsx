@@ -100,23 +100,25 @@ export default function Product() {
       <div className="container-x grid gap-0 md:grid-cols-2 md:gap-10 [&>*]:min-w-0">
         {/* image */}
         <div className="relative -mx-4 md:mx-0">
-          <div className="relative overflow-hidden bg-brand-600 md:sticky md:top-28 md:rounded-4xl">
-            <svg className="absolute inset-x-0 bottom-0 h-1/3 w-full text-surface md:hidden" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0 30 C 30 0, 70 0, 100 12 L 100 30 Z" fill="currentColor" />
-            </svg>
+          <div className="relative overflow-hidden bg-surface-2 md:sticky md:top-28 md:rounded-[32px]">
+            <FoodImage src={p.image} alt={p.name} width={1000} eager category={p.category_slug} className="aspect-[4/3.4] w-full sm:aspect-[4/3]" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/30 to-transparent md:hidden" />
             <div className="absolute left-4 right-4 top-4 z-10 flex justify-between md:hidden">
-              <button onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/menu'))} className="btn-icon bg-white/20 text-white backdrop-blur" aria-label="Orqaga">
+              <button
+                onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/menu'))}
+                className="btn-icon h-10 w-10 bg-card/95 text-ink shadow-card backdrop-blur"
+                aria-label="Orqaga"
+              >
                 <Icon name="left" size={22} />
               </button>
-              <FavButton productId={p.id} />
+              <FavButton productId={p.id} className="h-10 w-10 bg-card/95 shadow-card" />
             </div>
-            <FoodImage src={p.image} alt={p.name} width={1000} eager category={p.category_slug} className="relative mx-auto aspect-square w-[86%] rounded-full md:w-full md:rounded-none" />
-            {discount > 0 && <span className="badge absolute left-4 top-16 bg-card text-brand-700 ring-card md:top-4">-{discount}%</span>}
+            {discount > 0 && <span className="badge absolute bottom-10 left-4 bg-brand-600 px-3 py-1.5 text-xs text-white ring-brand-600 md:bottom-4">-{discount}% chegirma</span>}
           </div>
         </div>
 
         {/* details */}
-        <div className="relative z-10 -mt-6 rounded-t-4xl bg-surface pt-6 md:mt-0 md:pt-0">
+        <div className="relative z-10 -mx-4 -mt-6 rounded-t-[28px] bg-surface px-4 pt-6 md:mx-0 md:mt-0 md:px-0 md:pt-0">
           <nav className="mb-3 hidden items-center gap-1 text-xs text-ink-3 md:flex" aria-label="Breadcrumb">
             <Link to="/menu" className="hover:text-ink">Menyu</Link>
             <Icon name="right" size={12} />
@@ -206,12 +208,12 @@ export default function Product() {
           <div className="fixed inset-x-0 bottom-0 z-[650] border-t border-line/5 bg-card/95 px-4 pb-safe pt-3 backdrop-blur-xl md:static md:mt-8 md:rounded-3xl md:border-0 md:p-4 md:shadow-card">
             <div className="mx-auto flex max-w-7xl items-center gap-3 pb-3 md:pb-0">
               <QtyStepper value={qty} onChange={(v) => setQty(Math.max(1, v))} />
-              <button className="btn-primary flex-1 py-3.5 text-base" disabled={!p.is_available} onClick={addToCart}>
+              <button className="btn-primary flex-1 px-4 py-3.5 text-[15px]" disabled={!p.is_available} onClick={addToCart}>
                 <Icon name="cart" size={20} />
                 {p.is_available ? (
                   <>
                     <span>Savatchaga</span>
-                    <span className="ml-auto tabular-nums">{money(unitPrice * qty)}</span>
+                    <span className="ml-auto whitespace-nowrap tabular-nums">{money(unitPrice * qty)}</span>
                   </>
                 ) : (
                   'Hozircha mavjud emas'
