@@ -1,4 +1,5 @@
 import { cn } from '../lib/format';
+import { t } from '../lib/i18n';
 import { useTheme, type ThemeMode } from '../lib/theme';
 import Icon, { type IconName } from './Icon';
 
@@ -14,7 +15,7 @@ export default function ThemeSwitcher({ labels = false, onDark = false, classNam
   return (
     <div
       role="radiogroup"
-      aria-label="Mavzu"
+      aria-label={t('Mavzu')}
       className={cn('inline-flex shrink-0 items-center gap-0.5 rounded-full p-1', onDark ? 'bg-white/10 ring-1 ring-white/10' : 'bg-surface ring-1 ring-line/5', className)}
     >
       {OPTIONS.map((o) => {
@@ -25,8 +26,8 @@ export default function ThemeSwitcher({ labels = false, onDark = false, classNam
             type="button"
             role="radio"
             aria-checked={active}
-            aria-label={`${o.label} mavzusi`}
-            title={o.label}
+            aria-label={t(o.label)}
+            title={t(o.label)}
             onClick={() => setMode(o.v)}
             className={cn(
               'inline-flex items-center gap-1.5 rounded-full text-xs font-medium transition',
@@ -41,7 +42,7 @@ export default function ThemeSwitcher({ labels = false, onDark = false, classNam
             )}
           >
             <Icon name={o.icon} size={15} />
-            {labels && <span>{o.label}</span>}
+            {labels && <span>{t(o.label)}</span>}
           </button>
         );
       })}

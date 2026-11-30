@@ -4,6 +4,7 @@ import { imageUrl } from '../lib/api';
 import { cn } from '../lib/format';
 import { useToast } from '../store';
 import Icon, { type IconName } from './Icon';
+import { t } from '../lib/i18n';
 
 const CATEGORY_EMOJI: Record<string, string> = {
   cheesesteak: '🥪', burger: '🍔', 'hot-dog': '🌭', snacks: '🍟', drinks: '🥤', sauces: '🥫', combo: '🍱',
@@ -62,13 +63,13 @@ export function QtyStepper({ value, onChange, min = 1, max = 50, size = 'md', da
   );
   return (
     <div className={cn('inline-flex items-center gap-1 rounded-full p-1', dark ? 'bg-white/10' : 'bg-surface')}>
-      <button type="button" className={btn} onClick={() => onChange(value - 1)} disabled={value <= min} aria-label="Kamaytirish">
+      <button type="button" className={btn} onClick={() => onChange(value - 1)} disabled={value <= min} aria-label={t('Kamaytirish')}>
         <Icon name={value <= 1 && min === 0 ? 'trash' : 'minus'} size={size === 'sm' ? 14 : 16} />
       </button>
       <span className={cn('min-w-[1.75rem] text-center font-semibold tabular-nums', size === 'sm' ? 'text-sm' : 'text-base')} aria-live="polite">
         {value}
       </span>
-      <button type="button" className={btn} onClick={() => onChange(value + 1)} disabled={value >= max} aria-label="Ko'paytirish">
+      <button type="button" className={btn} onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={t("Ko'paytirish")}>
         <Icon name="plus" size={size === 'sm' ? 14 : 16} />
       </button>
     </div>
@@ -95,7 +96,7 @@ export function Sheet({ open, onClose, title, children, wide }: { open: boolean;
         {title !== undefined && (
           <div className="flex items-center justify-between gap-4 border-b border-line/5 px-5 py-4">
             <h2 className="text-lg font-semibold">{title}</h2>
-            <button onClick={onClose} className="btn-icon bg-surface hover:bg-surface-2" aria-label="Yopish">
+            <button onClick={onClose} className="btn-icon bg-surface hover:bg-surface-2" aria-label={t('Yopish')}>
               <Icon name="x" size={18} />
             </button>
           </div>
@@ -124,41 +125,41 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
   return (
     <EmptyState
       icon="wifiOff"
-      title="Ma'lumot yuklanmadi"
-      text={message}
-      action={onRetry && <button className="btn-dark" onClick={onRetry}><Icon name="refresh" size={16} /> Qayta urinish</button>}
+      title={t("Ma'lumot yuklanmadi")}
+      text={t(message)}
+      action={onRetry && <button className="btn-dark" onClick={onRetry}><Icon name="refresh" size={16} /> {t('Qayta urinish')}</button>}
     />
   );
 }
 
 export function Spinner({ className }: { className?: string }) {
-  return <span className={cn('inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent', className)} aria-label="Yuklanmoqda" />;
+  return <span className={cn('inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent', className)} aria-label={t('Yuklanmoqda')} />;
 }
 
 export function Toaster() {
   const { toasts, dismiss } = useToast();
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[1100] flex flex-col items-center gap-2 px-4 md:bottom-6" aria-live="polite">
-      {toasts.map((t) => (
+      {toasts.map((x) => (
         <div
-          key={t.id}
+          key={x.id}
           className={cn(
             'pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium shadow-lift animate-fade-up',
-            t.tone === 'error' ? 'bg-brand-600 text-white' : 'bg-night text-white'
+            x.tone === 'error' ? 'bg-brand-600 text-white' : 'bg-night text-white'
           )}
         >
-          {t.tone === 'success' && <Icon name="check" size={18} className="text-emerald-400" />}
-          {t.tone === 'error' && <Icon name="info" size={18} />}
-          <span className="flex-1">{t.message}</span>
-          {t.action && (
+          {x.tone === 'success' && <Icon name="check" size={18} className="text-emerald-400" />}
+          {x.tone === 'error' && <Icon name="info" size={18} />}
+          <span className="flex-1">{x.message}</span>
+          {x.action && (
             <button
               className="rounded-lg bg-white/15 px-2.5 py-1 text-xs font-semibold hover:bg-white/25"
               onClick={() => {
-                t.action!.onClick();
-                dismiss(t.id);
+                x.action!.onClick();
+                dismiss(x.id);
               }}
             >
-              {t.action.label}
+              {x.action.label}
             </button>
           )}
         </div>
@@ -172,7 +173,7 @@ export function Field({ label, error, children, hint }: { label: string; error?:
     <label className="block">
       <span className="label">{label}</span>
       {children}
-      {error ? <span className="mt-1 block text-xs text-brand-700">{error}</span> : hint ? <span className="mt-1 block text-xs text-ink-4">{hint}</span> : null}
+      {error ? <span className="mt-1 block text-xs text-brand-700">{t(error)}</span> : hint ? <span className="mt-1 block text-xs text-ink-4">{hint}</span> : null}
     </label>
   );
 }

@@ -4,6 +4,7 @@ import { money } from '../lib/format';
 import { useAddress, useConfig, type DeliveryAddress } from '../store';
 import Icon from './Icon';
 import { Sheet, Spinner } from './ui';
+import { t } from '../lib/i18n';
 
 const NOMINATIM = 'https://nominatim.openstreetmap.org';
 
@@ -156,7 +157,7 @@ export function AddressPickerBody({ initial, onConfirm }: { initial: DeliveryAdd
     <div className="flex flex-col">
       <div className="relative h-[42vh] min-h-[260px] bg-surface sm:h-80">
         {mapFailed ? (
-          <div className="grid h-full place-items-center p-6 text-center text-sm text-ink-3">Xarita yuklanmadi. Manzilni qo'lda kiriting.</div>
+          <div className="grid h-full place-items-center p-6 text-center text-sm text-ink-3">{t("Xarita yuklanmadi. Manzilni qo'lda kiriting.")}</div>
         ) : (
           <div ref={mapEl} className="h-full w-full" />
         )}
@@ -176,9 +177,9 @@ export function AddressPickerBody({ initial, onConfirm }: { initial: DeliveryAdd
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Ko'cha yoki mo'ljalni qidiring"
+              placeholder={t("Ko'cha yoki mo'ljalni qidiring")}
               className="input bg-card pl-11 shadow-card"
-              aria-label="Manzilni qidirish"
+              aria-label={t('Manzilni qidirish')}
             />
           </div>
           {results.length > 0 && (
@@ -206,24 +207,24 @@ export function AddressPickerBody({ initial, onConfirm }: { initial: DeliveryAdd
           onClick={locate}
           className="btn absolute bottom-3 left-3 z-[600] rounded-full bg-card px-4 py-2.5 text-xs shadow-card hover:bg-surface"
         >
-          {locating ? <Spinner /> : <Icon name="locate" size={16} />} Mening joylashuvim
+          {locating ? <Spinner /> : <Icon name="locate" size={16} />} {t('Mening joylashuvim')}
         </button>
       </div>
 
       <div className="space-y-3 p-5">
         <div>
-          <span className="label flex items-center gap-2">Manzil {geocoding && <Spinner className="h-3 w-3 text-ink-4" />}</span>
-          <input className="input" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Ko'cha, uy raqami" maxLength={255} />
+          <span className="label flex items-center gap-2">{t('Manzil')} {geocoding && <Spinner className="h-3 w-3 text-ink-4" />}</span>
+          <input className="input" value={address} onChange={(e) => setAddress(e.target.value)} placeholder={t("Ko'cha, uy raqami")} maxLength={255} />
         </div>
         <div>
-          <span className="label">Podyezd, qavat, xonadon, mo'ljal</span>
-          <input className="input" value={details} onChange={(e) => setDetails(e.target.value)} placeholder="Masalan: 2-podyezd, 5-qavat, 24-xonadon" maxLength={255} />
+          <span className="label">{t("Podyezd, qavat, xonadon, mo'ljal")}</span>
+          <input className="input" value={details} onChange={(e) => setDetails(e.target.value)} placeholder={t('Masalan: 2-podyezd, 5-qavat, 24-xonadon')} maxLength={255} />
         </div>
         {estimate && (
           <div className={`flex items-center gap-3 rounded-2xl p-3 text-sm ${estimate.tooFar ? 'bg-brand-50 text-brand-800' : 'bg-surface'}`}>
             <Icon name="truck" size={20} />
             {estimate.tooFar ? (
-              <span>Bu manzil yetkazib berish hududidan tashqarida ({estimate.distance.toFixed(1)} km, maksimal {estimate.maxKm} km)</span>
+              <span>{t('Bu manzil yetkazib berish hududidan tashqarida ({d} km, maksimal {max} km)', { d: estimate.distance.toFixed(1), max: estimate.maxKm })}</span>
             ) : (
               <span>
                 Restorangacha {estimate.distance.toFixed(1)} km · yetkazib berish taxminan <b>{money(estimate.fee)}</b>
@@ -237,7 +238,7 @@ export function AddressPickerBody({ initial, onConfirm }: { initial: DeliveryAdd
           disabled={address.trim().length < 5 || !!estimate?.tooFar}
           onClick={() => onConfirm({ address: address.trim(), lat: mapFailed ? null : center.lat, lng: mapFailed ? null : center.lng, details: details.trim() })}
         >
-          Manzilni tasdiqlash
+          {t('Manzilni tasdiqlash')}
         </button>
       </div>
     </div>
@@ -247,7 +248,7 @@ export function AddressPickerBody({ initial, onConfirm }: { initial: DeliveryAdd
 export default function AddressPicker() {
   const { pickerOpen, closePicker, current, set } = useAddress();
   return (
-    <Sheet open={pickerOpen} onClose={closePicker} title="Yetkazib berish manzili">
+    <Sheet open={pickerOpen} onClose={closePicker} title={t('Yetkazib berish manzili')}>
       {pickerOpen && <AddressPickerBody initial={current} onConfirm={set} />}
     </Sheet>
   );

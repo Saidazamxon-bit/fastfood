@@ -10,6 +10,36 @@ import type { Address, Order, Paginated, ProductListItem, User } from '../../lib
 import { useFetch } from '../../lib/useFetch';
 import { toast, useAuth, useConfig } from '../../store';
 import ThemeSwitcher from '../../components/ThemeSwitcher';
+import LangSwitcher from '../../components/LangSwitcher';
+import { t } from '../../lib/i18n';
+import { CITIES, usePrefs } from '../../lib/prefs';
+
+/** Language and city — the same choices made during onboarding, editable any time */
+function RegionCard() {
+  const { lang, city, setCity } = usePrefs();
+  return (
+    <div className="card grid gap-5 p-6 sm:grid-cols-2 lg:col-span-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-semibold">{t('Til')}</h2>
+          <p className="text-sm text-ink-3">O'zbekcha · Русский · English</p>
+        </div>
+        <LangSwitcher />
+      </div>
+      <label className="flex flex-wrap items-center justify-between gap-3">
+        <span>
+          <span className="block font-semibold">{t('Shahar')}</span>
+          <span className="block text-sm text-ink-3">{t('Yetkazib berish hududini aniqlash uchun')}</span>
+        </span>
+        <select value={city} onChange={(e) => setCity(e.target.value)} className="input w-auto min-w-[11rem] rounded-full py-2" aria-label={t('Shahar')}>
+          {CITIES.map((c) => (
+            <option key={c.id} value={c.id}>{c.name[lang]}</option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+}
 
 const TABS: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/account', label: 'Profil', icon: 'user', end: true },
@@ -34,19 +64,19 @@ export default function AccountLayout() {
           <p className="text-sm text-ink-3">{formatPhone(user.phone)}</p>
         </div>
         <Link to="/account/bonuses" className="hidden rounded-3xl bg-card px-5 py-3 text-right shadow-card sm:block">
-          <div className="text-xs text-ink-3">Bonus balansi</div>
+          <div className="text-xs text-ink-3">{t('Bonus balansi')}</div>
           <div className="text-lg font-bold text-brand-600">{money(user.bonus_balance)}</div>
         </Link>
       </div>
 
-      <nav className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4" aria-label="Kabinet">
-        {TABS.map((t) => (
-          <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => cn('chip', isActive ? 'bg-ink text-paper' : 'bg-card text-ink-2 shadow-card hover:bg-surface-2')}>
-            <Icon name={t.icon} size={16} /> {t.label}
+      <nav className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4" aria-label={t('Kabinet')}>
+        {TABS.map((x) => (
+          <NavLink key={x.to} to={x.to} end={x.end} className={({ isActive }) => cn('chip', isActive ? 'bg-ink text-paper' : 'bg-card text-ink-2 shadow-card hover:bg-surface-2')}>
+            <Icon name={x.icon} size={16} /> {t(x.label)}
           </NavLink>
         ))}
         <button onClick={logout} className="chip bg-card text-brand-700 shadow-card hover:bg-brand-50">
-          <Icon name="logout" size={16} /> Chiqish
+          <Icon name="logout" size={16} /> {t('Chiqish')}
         </button>
       </nav>
 
@@ -106,44 +136,45 @@ export function Profile() {
           <Link key={s.label} to={s.to} className="card flex items-center gap-4 p-5 transition hover:shadow-lift">
             <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-50 text-brand-600"><Icon name={s.icon} size={20} /></span>
             <span>
-              <span className="block text-xs text-ink-3">{s.label}</span>
+              <span className="block text-xs text-ink-3">{t(s.label)}</span>
               <span className="text-lg font-bold">{s.value}</span>
             </span>
           </Link>
         ))}
       </div>
       <form onSubmit={saveProfile} className="card space-y-4 p-6 lg:col-span-2">
-        <h2 className="font-semibold">Shaxsiy ma'lumotlar</h2>
+        <h2 className="font-semibold">{t("Shaxsiy ma'lumotlar")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Ism" error={errors.name}>
+          <Field label={t('Ism')} error={errors.name}>
             <input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={100} />
           </Field>
-          <Field label="Email (ixtiyoriy)" error={errors.email}>
+          <Field label={t('Email (ixtiyoriy)')} error={errors.email}>
             <input className="input" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} maxLength={150} />
           </Field>
-          <Field label="Telefon" hint="Raqamni o'zgartirish uchun qo'llab-quvvatlashga yozing">
+          <Field label={t('Telefon')} hint={t("Raqamni o'zgartirish uchun qo'llab-quvvatlashga yozing")}>
             <input className="input opacity-70" value={formatPhone(user.phone)} disabled />
           </Field>
         </div>
-        <button className="btn-dark" disabled={busy === 'profile'}>{busy === 'profile' && <Spinner />} Saqlash</button>
+        <button className="btn-dark" disabled={busy === 'profile'}>{busy === 'profile' && <Spinner />} {t('Saqlash')}</button>
       </form>
       <form onSubmit={savePw} className="card space-y-4 p-6">
-        <h2 className="font-semibold">Parolni o'zgartirish</h2>
-        <Field label="Joriy parol" error={errors.current_password}>
+        <h2 className="font-semibold">{t("Parolni o'zgartirish")}</h2>
+        <Field label={t('Joriy parol')} error={errors.current_password}>
           <input className="input" type="password" value={pw.current_password} onChange={(e) => setPw({ ...pw, current_password: e.target.value })} autoComplete="current-password" />
         </Field>
-        <Field label="Yangi parol" error={errors.new_password} hint="Kamida 8 ta belgi">
+        <Field label={t('Yangi parol')} error={errors.new_password} hint={t('Kamida 8 ta belgi')}>
           <input className="input" type="password" value={pw.new_password} onChange={(e) => setPw({ ...pw, new_password: e.target.value })} autoComplete="new-password" />
         </Field>
-        <button className="btn-ghost" disabled={busy === 'pw' || !pw.current_password || pw.new_password.length < 8}>{busy === 'pw' && <Spinner />} Yangilash</button>
+        <button className="btn-ghost" disabled={busy === 'pw' || !pw.current_password || pw.new_password.length < 8}>{busy === 'pw' && <Spinner />} {t('Yangilash')}</button>
       </form>
       <div className="card flex flex-wrap items-center justify-between gap-3 p-6 lg:col-span-3">
         <div>
-          <h2 className="font-semibold">Ko'rinish</h2>
-          <p className="text-sm text-ink-3">Kun, tun yoki telefoningiz sozlamasiga mos</p>
+          <h2 className="font-semibold">{t("Ko'rinish")}</h2>
+          <p className="text-sm text-ink-3">{t('Kun, tun yoki telefoningiz sozlamasiga mos')}</p>
         </div>
         <ThemeSwitcher labels />
       </div>
+      <RegionCard />
     </div>
   );
 }
@@ -153,7 +184,7 @@ export function OrdersHistory() {
   const { data, error, loading, reload } = useFetch<Paginated<Order>>(`/account/orders?page=${page}`);
   if (error && !data) return <ErrorState message={error.message} onRetry={reload} />;
   if (loading && !data) return <div className="space-y-3">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-28 rounded-3xl" />)}</div>;
-  if (!data?.data.length) return <EmptyState icon="receipt" title="Hali buyurtma yo'q" text="Birinchi buyurtmangizni bering va bonus oling." action={<Link to="/menu" className="btn-primary">Menyuga o'tish</Link>} />;
+  if (!data?.data.length) return <EmptyState icon="receipt" title={t("Hali buyurtma yo'q")} text={t('Birinchi buyurtmangizni bering va bonus oling.')} action={<Link to="/menu" className="btn-primary">{t("Menyuga o'tish")}</Link>} />;
   const pages = Math.ceil(data.meta.total / data.meta.per_page);
   return (
     <div className="space-y-3">
@@ -162,7 +193,7 @@ export function OrdersHistory() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-3">
               <span className="font-semibold">#{o.code}</span>
-              <span className={cn('badge', STATUS_TONE[o.status])}>{STATUS_LABEL[o.status]}</span>
+              <span className={cn('badge', STATUS_TONE[o.status])}>{t(STATUS_LABEL[o.status])}</span>
             </div>
             <span className="text-xs text-ink-3">{dateTime(o.created_at)}</span>
           </div>
@@ -182,9 +213,9 @@ export function OrdersHistory() {
       ))}
       {pages > 1 && (
         <div className="flex justify-center gap-2 pt-2">
-          <button className="btn-ghost btn-sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Oldingi</button>
+          <button className="btn-ghost btn-sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t('Oldingi')}</button>
           <span className="px-3 py-2 text-sm text-ink-3">{page} / {pages}</span>
-          <button className="btn-ghost btn-sm" disabled={page >= pages} onClick={() => setPage(page + 1)}>Keyingi</button>
+          <button className="btn-ghost btn-sm" disabled={page >= pages} onClick={() => setPage(page + 1)}>{t('Keyingi')}</button>
         </div>
       )}
     </div>
@@ -195,7 +226,7 @@ export function Favorites() {
   const favIds = useAuth((s) => s.user?.favorites.join(','));
   const { data, error, loading, reload } = useFetch<ProductListItem[]>('/account/favorites', [favIds]);
   if (error && !data) return <ErrorState message={error.message} onRetry={reload} />;
-  if (data && !data.length) return <EmptyState icon="heart" title="Sevimlilar bo'sh" text="Taom kartasidagi ♥ belgisini bosib, sevimlilarga qo'shing." action={<Link to="/menu" className="btn-primary">Menyuga o'tish</Link>} />;
+  if (data && !data.length) return <EmptyState icon="heart" title={t("Sevimlilar bo'sh")} text={t("Taom kartasidagi ♥ belgisini bosib, sevimlilarga qo'shing.")} action={<Link to="/menu" className="btn-primary">{t("Menyuga o'tish")}</Link>} />;
   return <ProductGrid products={data} loading={loading} count={4} />;
 }
 
@@ -208,7 +239,7 @@ export function Bonuses() {
       <div className="relative overflow-hidden rounded-4xl bg-night p-6 text-white">
         <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-brand-600/50 blur-2xl" />
         <div className="relative">
-          <div className="text-sm text-white/60">Bonus balansi</div>
+          <div className="text-sm text-white/60">{t('Bonus balansi')}</div>
           <div className="mt-1 text-4xl font-bold">{data ? money(data.balance) : '—'}</div>
           {!!data?.pending && <div className="mt-2 text-sm text-white/60">+{money(data.pending)} faol buyurtmalar yetkazilgach</div>}
           <ul className="mt-6 space-y-2 text-sm text-white/80">
@@ -219,23 +250,23 @@ export function Bonuses() {
         </div>
       </div>
       <div className="card p-5 lg:col-span-2">
-        <h2 className="mb-3 font-semibold">Tarix</h2>
+        <h2 className="mb-3 font-semibold">{t('Tarix')}</h2>
         {!data ? (
           <Skeleton className="h-40" />
         ) : !data.transactions.length ? (
-          <p className="py-10 text-center text-sm text-ink-3">Hali bonus harakatlari yo'q</p>
+          <p className="py-10 text-center text-sm text-ink-3">{t("Hali bonus harakatlari yo'q")}</p>
         ) : (
           <ul className="divide-y divide-line/5">
-            {data.transactions.map((t) => (
-              <li key={t.id} className="flex items-center gap-3 py-3">
-                <span className={cn('grid h-10 w-10 place-items-center rounded-2xl', t.amount > 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-brand-50 text-brand-600')}>
-                  <Icon name={t.amount > 0 ? 'plus' : 'minus'} size={18} />
+            {data.transactions.map((tx) => (
+              <li key={tx.id} className="flex items-center gap-3 py-3">
+                <span className={cn('grid h-10 w-10 place-items-center rounded-2xl', tx.amount > 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-brand-50 text-brand-600')}>
+                  <Icon name={tx.amount > 0 ? 'plus' : 'minus'} size={18} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-medium">{t.note || (t.amount > 0 ? 'Keshbek' : "To'lov")}</div>
-                  <div className="text-xs text-ink-3">{dateTime(t.created_at)}{t.order_code && ` · #${t.order_code}`}</div>
+                  <div className="truncate text-sm font-medium">{tx.note ? t(tx.note) : tx.amount > 0 ? t('Keshbek') : t("To'lov")}</div>
+                  <div className="text-xs text-ink-3">{dateTime(tx.created_at)}{tx.order_code && ` · #${tx.order_code}`}</div>
                 </div>
-                <span className={cn('font-semibold tabular-nums', t.amount > 0 ? 'text-emerald-600' : 'text-ink')}>{t.amount > 0 ? '+' : ''}{money(t.amount)}</span>
+                <span className={cn('font-semibold tabular-nums', tx.amount > 0 ? 'text-emerald-600' : 'text-ink')}>{tx.amount > 0 ? '+' : ''}{money(tx.amount)}</span>
               </li>
             ))}
           </ul>
@@ -251,7 +282,7 @@ export function Addresses() {
   const [label, setLabel] = useState('Uy');
 
   const remove = async (a: Address) => {
-    if (!confirm(`"${a.label}" manzilini o'chirasizmi?`)) return;
+    if (!confirm(t("\"{label}\" manzilini o'chirasizmi?", { label: t(a.label) }))) return;
     try {
       await api.del(`/account/addresses/${a.id}`);
       reload();
@@ -278,29 +309,29 @@ export function Addresses() {
           <div key={a.id} className="card flex flex-col p-5">
             <div className="flex items-center gap-2">
               <Icon name="pin" size={18} className="text-brand-600" />
-              <span className="font-semibold">{a.label}</span>
-              {a.is_default && <span className="badge bg-ink text-paper ring-ink">Asosiy</span>}
+              <span className="font-semibold">{t(a.label)}</span>
+              {a.is_default && <span className="badge bg-ink text-paper ring-ink">{t('Asosiy')}</span>}
             </div>
             <p className="mt-2 text-sm text-ink-2">{a.address}</p>
             {a.details && <p className="text-xs text-ink-3">{a.details}</p>}
             <div className="mt-auto flex gap-2 pt-4">
-              <button className="btn-soft btn-sm" onClick={() => { setLabel(a.label); setEditing(a); }}><Icon name="edit" size={14} /> Tahrirlash</button>
-              {!a.is_default && <button className="btn-soft btn-sm" onClick={() => makeDefault(a)}>Asosiy qilish</button>}
-              <button className="btn-icon ml-auto h-8 w-8 text-ink-4 hover:bg-surface hover:text-brand-600" onClick={() => remove(a)} aria-label="O'chirish"><Icon name="trash" size={16} /></button>
+              <button className="btn-soft btn-sm" onClick={() => { setLabel(a.label); setEditing(a); }}><Icon name="edit" size={14} /> {t('Tahrirlash')}</button>
+              {!a.is_default && <button className="btn-soft btn-sm" onClick={() => makeDefault(a)}>{t('Asosiy qilish')}</button>}
+              <button className="btn-icon ml-auto h-8 w-8 text-ink-4 hover:bg-surface hover:text-brand-600" onClick={() => remove(a)} aria-label={t("O'chirish")}><Icon name="trash" size={16} /></button>
             </div>
           </div>
         ))}
         <button onClick={() => { setLabel('Uy'); setEditing('new'); }} className="grid min-h-[8rem] place-items-center rounded-3xl border-2 border-dashed border-line/10 text-sm font-medium text-ink-3 transition hover:border-brand-500 hover:text-brand-600">
-          <span className="flex items-center gap-2"><Icon name="plus" size={18} /> Yangi manzil</span>
+          <span className="flex items-center gap-2"><Icon name="plus" size={18} /> {t('Yangi manzil')}</span>
         </button>
       </div>
 
-      <Sheet open={!!editing} onClose={() => setEditing(null)} title={editing === 'new' ? 'Yangi manzil' : 'Manzilni tahrirlash'}>
+      <Sheet open={!!editing} onClose={() => setEditing(null)} title={editing === 'new' ? t('Yangi manzil') : t('Manzilni tahrirlash')}>
         {editing && (
           <>
             <div className="flex gap-2 px-5 pt-4">
               {['Uy', 'Ish', 'Boshqa'].map((l) => (
-                <button key={l} type="button" onClick={() => setLabel(l)} className={cn('chip py-2', label === l ? 'bg-ink text-paper' : 'bg-surface')}>{l}</button>
+                <button key={l} type="button" onClick={() => setLabel(l)} className={cn('chip py-2', label === l ? 'bg-ink text-paper' : 'bg-surface')}>{t(l)}</button>
               ))}
             </div>
             <AddressPickerBody

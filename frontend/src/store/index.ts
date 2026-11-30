@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { api, configureApi } from '../lib/api';
 import type { AppConfig, CartLine, User } from '../lib/types';
+import { t } from '../lib/i18n';
 
 /** localStorage that never throws (private mode, quota, disabled storage) */
 const safeStorage = createJSONStorage(() => ({
@@ -230,7 +231,8 @@ export const useToast = create<ToastState>((set, get) => ({
   },
   dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 }));
-export const toast = (m: string, tone?: Toast['tone'], action?: Toast['action']) => useToast.getState().show(m, tone, action);
+export const toast = (m: string, tone?: Toast['tone'], action?: Toast['action']) =>
+  useToast.getState().show(t(m), tone, action ? { ...action, label: t(action.label) } : action);
 
 // wire API tokens
 configureApi({

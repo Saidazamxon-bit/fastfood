@@ -27,6 +27,9 @@ export default {
         'fade-up': { from: { opacity: 0, transform: 'translateY(8px)' }, to: { opacity: 1, transform: 'none' } },
         // opacity only: a transform on the page wrapper would break position:fixed children
         'page-in': { from: { opacity: 0 }, to: { opacity: 1 } },
+        'splash-mark': { '0%': { opacity: 0, transform: 'scale(.4)' }, '100%': { opacity: 1, transform: 'scale(1)' } },
+        'splash-word': { '0%': { opacity: 0, transform: 'translateY(14px) scale(.96)' }, '100%': { opacity: 1, transform: 'none' } },
+        'slide-in': { from: { opacity: 0, transform: 'translateX(24px)' }, to: { opacity: 1, transform: 'none' } },
         'slide-up': { from: { transform: 'translateY(100%)' }, to: { transform: 'none' } },
         pop: { '0%': { transform: 'scale(1)' }, '40%': { transform: 'scale(1.25)' }, '100%': { transform: 'scale(1)' } },
       },
@@ -34,6 +37,7 @@ export default {
         shimmer: 'shimmer 1.4s infinite',
         'fade-up': 'fade-up .35s ease-out both',
         'page-in': 'page-in .25s ease-out',
+        'slide-in': 'slide-in .3s cubic-bezier(.2,.8,.2,1) both',
         'slide-up': 'slide-up .28s cubic-bezier(.2,.8,.2,1) both',
         pop: 'pop .35s ease-out',
       },

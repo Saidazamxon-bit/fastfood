@@ -18,15 +18,15 @@ INSERT INTO addresses (user_id, label, address, details, lat, lng, is_default) V
 
 -- @catalog-begin (menu, options, banners — re-applied by CATALOG_VERSION without touching orders/customers)
 INSERT INTO categories (id, name, slug, icon, sort_order) VALUES
-(1, 'Sendvichlar', 'sendvich', '🥪', 4),
-(2, 'Burgerlar', 'burger', '🍔', 1),
-(3, 'Hot-dog', 'hot-dog', '🌭', 5),
-(4, 'Fri va gazaklar', 'snacks', '🍟', 6),
+(1, 'Cheesesteak', 'cheesesteak', '🥪', 5),
+(2, 'Burger', 'burger', '🍔', 2),
+(3, 'Hot-dog', 'hot-dog', '🌭', 8),
+(4, 'Gazaklar', 'snacks', '🍟', 6),
 (5, 'Ichimliklar', 'drinks', '🥤', 7),
 (6, 'Souslar', 'sauces', '🥫', 9),
-(7, 'Kombo', 'combo', '🍱', 8),
-(8, 'Lavashlar', 'lavash', '🌯', 2),
-(9, 'Pitsalar', 'pizza', '🍕', 3);
+(7, 'Kombo', 'combo', '🍱', 1),
+(8, 'Lavash', 'lavash', '🌯', 3),
+(9, 'Pizza', 'pizza', '🍕', 4);
 
 INSERT INTO products (id, category_id, name, slug, short_description, description, ingredients, price, old_price, image, weight, calories, rating, rating_count, sold_count, is_popular, is_new, sort_order) VALUES
 (1, 1, 'Classic Philly Cheesesteak', 'classic-philly-cheesesteak', 'Yupqa mol go''shti, eritilgan pishloq, qovurilgan piyoz', 'Grilda qovurilgan yupqa to''g''ralgan mol go''shti, qovurilgan piyoz va bolgar qalampiri, ustidan mo''l eritilgan pishloq. Hammasi tashqarisi qarsildoq, ichi yumshoq bulochkada.', '["Mol go''shti","Eritilgan pishloq","Qovurilgan piyoz","Bolgar qalampiri","Firmaviy sous","Bulochka"]', 58000, 64000, '/img/menu/classic-cheesesteak.jpg', '320 g', 780, 4.9, 1840, 5120, 1, 0, 1),

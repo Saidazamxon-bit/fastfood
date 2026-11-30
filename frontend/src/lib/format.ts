@@ -1,7 +1,10 @@
 import type { OrderStatus, PaymentMethod } from './types';
+import { currentLang } from './i18n';
+
+const CURRENCY = { uz: "so'm", ru: 'сум', en: 'UZS' } as const;
 
 export function money(n: number): string {
-  return `${Math.round(n).toLocaleString('ru-RU').replace(/,/g, ' ')} so'm`;
+  return `${Math.round(n).toLocaleString('ru-RU').replace(/,/g, ' ')} ${CURRENCY[currentLang()]}`;
 }
 
 export function num(n: number): string {
@@ -34,7 +37,12 @@ export function isValidPhone(p: string): boolean {
   return /^998\d{9}$/.test(p.replace(/\D/g, ''));
 }
 
-const MONTHS = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'];
+const MONTHS_BY_LANG = {
+  uz: ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'],
+  ru: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+};
+const MONTHS = new Proxy([] as string[], { get: (_t, k) => (MONTHS_BY_LANG[currentLang()] as unknown as Record<string | symbol, unknown>)[k] }) as string[];
 
 export function parseDate(s: string): Date {
   return new Date(s.replace(' ', 'T'));

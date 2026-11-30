@@ -1,9 +1,9 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { CatalogSections, ProductRow, ProductRowSkeleton } from '../components/Catalog';
 import Icon from '../components/Icon';
-import { ProductGrid } from '../components/ProductCard';
-import { EmptyState, ErrorState, FoodImage, Skeleton } from '../components/ui';
-import { cn } from '../lib/format';
+import { EmptyState, ErrorState } from '../components/ui';
+import { t } from '../lib/i18n';
 import type { Category, ProductListItem } from '../lib/types';
 import { useFetch } from '../lib/useFetch';
 
@@ -31,110 +31,77 @@ export default function Menu() {
     setParams(next, { replace: true });
   };
 
-  const filtered = useMemo(() => {
+  const results = useMemo(() => {
     if (!prods.data) return null;
     const needle = q.trim().toLowerCase();
-    return prods.data.filter(
-      (p) => (!category || p.category_slug === category) && (!needle || p.name.toLowerCase().includes(needle) || (p.short_description ?? '').toLowerCase().includes(needle))
-    );
-  }, [prods.data, category, q]);
+    if (!needle) return prods.data;
+    return prods.data.filter((p) => p.name.toLowerCase().includes(needle) || (p.short_description ?? '').toLowerCase().includes(needle));
+  }, [prods.data, q]);
 
-  const grouped = useMemo(() => {
-    if (!filtered || !cats.data || category || q || sort) return null;
-    return cats.data
-      .map((c) => ({ c, items: filtered.filter((p) => p.category_id === c.id) }))
-      .filter((g) => g.items.length);
-  }, [filtered, cats.data, category, q, sort]);
+  // deep link: /menu?category=pizza scrolls to that section
+  useEffect(() => {
+    if (!category || !prods.data || !cats.data || q || sort) return;
+    const id = setTimeout(() => document.getElementById(`cat-${category}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+    return () => clearTimeout(id);
+  }, [category, prods.data, cats.data, q, sort]);
 
-  const activeCat = cats.data?.find((c) => c.slug === category);
+  const flat = !!q.trim() || !!sort;
 
   return (
     <div className="container-x pt-4 sm:pt-6">
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[26px] font-bold tracking-tight sm:text-3xl">{activeCat ? activeCat.name : 'Menyu'}</h1>
-          <p className="mt-0.5 text-[13px] text-ink-3 sm:text-sm">Hammasi buyurtmadan keyin tayyorlanadi</p>
-        </div>
-      </div>
+      <h1 className="text-[26px] font-bold tracking-tight sm:text-3xl">{t('Menyu')}</h1>
 
-      <div className="mt-4 flex gap-2">
+      <div className="mt-3 flex gap-2">
         <div className="relative flex-1">
           <Icon name="search" size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-4" />
           <input
             value={q}
             onChange={(e) => update('q', e.target.value)}
-            placeholder="Burger, lavash, cheesesteak..."
-            className="input h-12 rounded-2xl bg-card pl-11 pr-10 shadow-card"
-            aria-label="Menyudan qidirish"
+            placeholder={t('Taom qidirish')}
+            className="input h-12 rounded-2xl bg-card pl-11 pr-10 ring-1 ring-line/5"
+            aria-label={t('Taom qidirish')}
             enterKeyHint="search"
           />
           {q && (
-            <button onClick={() => update('q', '')} className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-ink-3 hover:bg-surface" aria-label="Tozalash">
+            <button onClick={() => update('q', '')} className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-ink-3 hover:bg-surface" aria-label={t('Tozalash')}>
               <Icon name="x" size={16} />
             </button>
           )}
         </div>
-        <label className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-card shadow-card sm:w-52" title="Saralash">
+        <label className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-card ring-1 ring-line/5 sm:w-52" title={t('Saralash')}>
           <Icon name="filter" size={18} className="pointer-events-none text-ink-2 sm:hidden" />
           <select
             value={sort}
             onChange={(e) => update('sort', e.target.value)}
             className="absolute inset-0 h-full w-12 cursor-pointer appearance-none bg-transparent opacity-0 sm:static sm:w-full sm:rounded-2xl sm:px-4 sm:text-sm sm:opacity-100 sm:focus:outline-none"
-            aria-label="Saralash"
+            aria-label={t('Saralash')}
           >
             {SORTS.map((s) => (
-              <option key={s.v} value={s.v}>{s.label}</option>
+              <option key={s.v} value={s.v}>{t(s.label)}</option>
             ))}
           </select>
           {sort && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-brand-600 sm:hidden" />}
         </label>
       </div>
 
-      <div className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-[600] -mx-4 mt-3 bg-surface/90 px-4 py-2.5 backdrop-blur-xl sm:-mx-6 sm:px-6 md:top-[76px] lg:mx-0 lg:px-0">
-        <div className="no-scrollbar flex gap-2 overflow-x-auto">
-          <button
-            onClick={() => update('category', '')}
-            className={cn('chip h-11 pl-1.5 pr-4', !category ? 'bg-ink text-paper' : 'bg-card text-ink-2 shadow-card hover:bg-surface-2')}
-          >
-            <span className={cn('grid h-8 w-8 place-items-center rounded-full', !category ? 'bg-paper/15' : 'bg-surface')}>
-              <Icon name="grid" size={16} />
-            </span>
-            Barchasi
-          </button>
-          {!cats.data
-            ? Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-11 w-32 shrink-0 rounded-full" />)
-            : cats.data.map((c) => (
-                <button
-                  key={c.id}
-                  onClick={() => update('category', c.slug)}
-                  className={cn('chip h-11 pl-1.5 pr-4', category === c.slug ? 'bg-brand-600 text-white shadow-brand' : 'bg-card text-ink-2 shadow-card hover:bg-surface-2')}
-                >
-                  <FoodImage src={c.cover ?? null} alt="" width={96} category={c.slug} className="h-8 w-8 shrink-0 rounded-full [&_span]:text-base" />
-                  {c.name}
-                </button>
-              ))}
-        </div>
-      </div>
-
-      <div className="mt-4">
+      <div className="mt-2">
         {prods.error && !prods.data ? (
-          <ErrorState message={prods.error.message} onRetry={prods.reload} />
-        ) : filtered && filtered.length === 0 ? (
-          <EmptyState icon="search" title="Hech narsa topilmadi" text="Boshqa so'z bilan qidirib ko'ring yoki kategoriyani o'zgartiring." action={<button className="btn-dark" onClick={() => setParams({})}>Filtrni tozalash</button>} />
-        ) : grouped ? (
-          <div className="space-y-9">
-            {grouped.map(({ c, items }) => (
-              <section key={c.id} id={c.slug}>
-                <div className="mb-3.5 flex items-baseline justify-between">
-                  <h2 className="text-[21px] font-bold tracking-tight sm:text-2xl">{c.name}</h2>
-                  <button onClick={() => update('category', c.slug)} className="text-sm font-semibold text-brand-600">{items.length} ta</button>
-                </div>
-                <ProductGrid products={items} />
-              </section>
-            ))}
-          </div>
+          <ErrorState message={t(prods.error.message)} onRetry={prods.reload} />
+        ) : flat ? (
+          results && results.length === 0 ? (
+            <EmptyState
+              icon="search"
+              title={t('Hech narsa topilmadi')}
+              text={t("Boshqa so'z bilan qidirib ko'ring yoki kategoriyani o'zgartiring.")}
+              action={<button className="btn-dark" onClick={() => setParams({})}>{t('Filtrni tozalash')}</button>}
+            />
+          ) : (
+            <div className="pt-2 lg:grid lg:grid-cols-2 lg:gap-x-10">
+              {!results ? Array.from({ length: 6 }, (_, i) => <ProductRowSkeleton key={i} />) : results.map((p) => <ProductRow key={p.id} p={p} />)}
+            </div>
+          )
         ) : (
-          <ProductGrid products={filtered} loading={prods.loading} />
+          <CatalogSections categories={cats.data} products={prods.data} />
         )}
       </div>
     </div>

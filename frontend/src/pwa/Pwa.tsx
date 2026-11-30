@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import Icon from '../components/Icon';
 import { Sheet, Spinner } from '../components/ui';
+import { t } from '../lib/i18n';
 
 /**
  * MANDATORY update: when a new version (service worker) is waiting, a full-screen
@@ -88,13 +89,13 @@ export function UpdatePrompt() {
         <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-brand-600 shadow-brand">
           <Icon name="refresh" size={36} className={updating ? 'animate-spin' : ''} />
         </div>
-        <h2 id="update-title" className="mt-6 text-2xl font-bold">Yangi versiya chiqdi</h2>
+        <h2 id="update-title" className="mt-6 text-2xl font-bold">{t('Yangi versiya chiqdi')}</h2>
         <p id="update-text" className="mt-2 text-sm leading-relaxed text-white/70">
-          Ilovadan foydalanishni davom ettirish uchun uni yangilang. Savatchangiz saqlanib qoladi.
+          {t('Ilovadan foydalanishni davom ettirish uchun uni yangilang. Savatchangiz saqlanib qoladi.')}
         </p>
         <button className="btn-primary mt-8 w-full py-4 text-base" onClick={update} disabled={updating} autoFocus>
           {updating ? <Spinner /> : <Icon name="refresh" size={18} />}
-          {updating ? 'Yangilanmoqda...' : 'Yangilash'}
+          {updating ? t('Yangilanmoqda...') : t('Yangilash')}
         </button>
       </div>
     </div>
@@ -118,7 +119,7 @@ export function OfflineBanner() {
     <div className="bg-amber-400 text-night">
       <div className="container-x flex items-center gap-2 py-2 text-xs font-medium">
         <Icon name="wifiOff" size={16} />
-        Internet aloqasi yo'q. Menyuning saqlangan nusxasi ko'rsatilmoqda — buyurtma berish uchun internetga ulaning.
+        {t("Internet aloqasi yo'q. Menyuning saqlangan nusxasi ko'rsatilmoqda — buyurtma berish uchun internetga ulaning.")}
       </div>
     </div>
   );
@@ -181,10 +182,10 @@ export function InstallPrompt() {
         <div className="flex items-center gap-3 rounded-3xl bg-card p-3 shadow-lift ring-1 ring-line/5">
           <img src="/icons/icon-192.png" alt="" className="h-12 w-12 rounded-2xl" />
           <div className="flex-1">
-            <div className="text-sm font-semibold">Appetit ilovasini o'rnating</div>
-            <div className="text-xs text-ink-3">Tezroq buyurtma va oflayn menyu</div>
+            <div className="text-sm font-semibold">{t("Appetit ilovasini o'rnating")}</div>
+            <div className="text-xs text-ink-3">{t('Tezroq buyurtma va oflayn menyu')}</div>
           </div>
-          <button className="btn-icon h-8 w-8 text-ink-3 hover:bg-surface" onClick={dismiss} aria-label="Yopish">
+          <button className="btn-icon h-8 w-8 text-ink-3 hover:bg-surface" onClick={dismiss} aria-label={t('Yopish')}>
             <Icon name="x" size={16} />
           </button>
           <button
@@ -197,15 +198,15 @@ export function InstallPrompt() {
               } else setIosOpen(true);
             }}
           >
-            <Icon name="download" size={14} /> O'rnatish
+            <Icon name="download" size={14} /> {t("O'rnatish")}
           </button>
         </div>
       </div>
-      <Sheet open={iosOpen} onClose={() => { setIosOpen(false); dismiss(); }} title="iPhone'ga o'rnatish">
+      <Sheet open={iosOpen} onClose={() => { setIosOpen(false); dismiss(); }} title={t("iPhone'ga o'rnatish")}>
         <ol className="space-y-4 p-5 text-sm">
-          <li className="flex items-center gap-3"><span className="grid h-8 w-8 place-items-center rounded-full bg-surface font-semibold">1</span> Safari pastidagi <Icon name="share" size={18} className="text-sky-600" /> «Ulashish» tugmasini bosing</li>
-          <li className="flex items-center gap-3"><span className="grid h-8 w-8 place-items-center rounded-full bg-surface font-semibold">2</span> «Bosh ekranga qo'shish» (Add to Home Screen) ni tanlang</li>
-          <li className="flex items-center gap-3"><span className="grid h-8 w-8 place-items-center rounded-full bg-surface font-semibold">3</span> «Qo'shish» tugmasini bosing — tayyor!</li>
+          <li className="flex items-center gap-3"><span className="grid h-8 w-8 place-items-center rounded-full bg-surface font-semibold">1</span> {t('Safari pastidagi')} <Icon name="share" size={18} className="text-sky-600" /> {t('«Ulashish» tugmasini bosing')}</li>
+          <li className="flex items-center gap-3"><span className="grid h-8 w-8 place-items-center rounded-full bg-surface font-semibold">2</span> {t("«Bosh ekranga qo'shish» (Add to Home Screen) ni tanlang")}</li>
+          <li className="flex items-center gap-3"><span className="grid h-8 w-8 place-items-center rounded-full bg-surface font-semibold">3</span> {t("«Qo'shish» tugmasini bosing — tayyor!")}</li>
         </ol>
       </Sheet>
     </>

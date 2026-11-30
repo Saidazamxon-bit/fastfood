@@ -4,6 +4,7 @@ import type { ProductListItem } from '../lib/types';
 import { toast, useAuth, useCart } from '../store';
 import Icon from './Icon';
 import { FoodImage, Skeleton } from './ui';
+import { t } from '../lib/i18n';
 
 export function useQuickAdd() {
   const add = useCart((s) => s.add);
@@ -22,7 +23,7 @@ export function useQuickAdd() {
       extra_ids: [],
       options_label: '',
     });
-    toast(`${p.name} savatchaga qo'shildi`, 'success', { label: 'Savatcha', onClick: () => navigate('/cart') });
+    toast(t("{name} savatchaga qo'shildi", { name: p.name }), 'success', { label: 'Savatcha', onClick: () => navigate('/cart') });
   };
 }
 
@@ -34,7 +35,7 @@ export function FavButton({ productId, className }: { productId: number; classNa
   return (
     <button
       type="button"
-      aria-label={active ? 'Sevimlilardan olib tashlash' : "Sevimlilarga qo'shish"}
+      aria-label={active ? t('Sevimlilardan olib tashlash') : t("Sevimlilarga qo'shish")}
       aria-pressed={active}
       onClick={(e) => {
         e.preventDefault();
@@ -58,7 +59,7 @@ export function discountPct(p: { price: number; old_price: number | null }) {
 
 export function AddButton({ p, size = 'md' }: { p: ProductListItem; size?: 'sm' | 'md' }) {
   const quickAdd = useQuickAdd();
-  if (!p.is_available) return <span className="rounded-full bg-surface px-2.5 py-1 text-[11px] font-medium text-ink-3">Tugagan</span>;
+  if (!p.is_available) return <span className="rounded-full bg-surface px-2.5 py-1 text-[11px] font-medium text-ink-3">{t('Tugagan')}</span>;
   return (
     <button
       type="button"
@@ -71,7 +72,7 @@ export function AddButton({ p, size = 'md' }: { p: ProductListItem; size?: 'sm' 
         'grid shrink-0 place-items-center rounded-full bg-brand-600 text-white shadow-brand transition hover:bg-brand-700 active:scale-90',
         size === 'sm' ? 'h-9 w-9' : 'h-10 w-10'
       )}
-      aria-label={`${p.name} — savatchaga qo'shish`}
+      aria-label={`${p.name} — ${t("savatchaga qo'shish")}`}
     >
       <Icon name="plus" size={size === 'sm' ? 18 : 20} strokeWidth={2.4} />
     </button>
@@ -103,7 +104,7 @@ export default function ProductCard({ product: p, priority }: { product: Product
         />
         <div className="absolute left-4 top-4 flex flex-col items-start gap-1">
           {discount > 0 && <span className="badge bg-brand-600 text-white ring-brand-600">-{discount}%</span>}
-          {p.is_new && <span className="badge bg-card text-ink ring-line/10">Yangi</span>}
+          {p.is_new && <span className="badge bg-card text-ink ring-line/10">{t('Yangi')}</span>}
         </div>
         <FavButton productId={p.id} className="absolute right-4 top-4 h-8 w-8" />
       </div>

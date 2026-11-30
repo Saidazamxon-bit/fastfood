@@ -9,6 +9,7 @@ import { quoteBody, useQuote } from '../lib/useQuote';
 import { useFetch } from '../lib/useFetch';
 import { toast, useAddress, useAuth, useCart, useConfig, useMyOrders } from '../store';
 import { OrderTypeToggle, Summary } from './Cart';
+import { t } from '../lib/i18n';
 
 const PAYMENTS: { v: PaymentMethod; label: string; text: string; icon: IconName }[] = [
   { v: 'cash', label: 'Naqd pul', text: 'Kuryerga yoki kassada', icon: 'cash' },
@@ -90,32 +91,32 @@ export default function Checkout() {
   return (
     <form onSubmit={submit} className="container-x pt-6" noValidate>
       <div className="flex items-center gap-3">
-        <Link to="/cart" className="btn-icon bg-card shadow-card" aria-label="Savatchaga qaytish"><Icon name="left" size={20} /></Link>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Buyurtmani rasmiylashtirish</h1>
+        <Link to="/cart" className="btn-icon bg-card shadow-card" aria-label={t('Savatchaga qaytish')}><Icon name="left" size={20} /></Link>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t('Buyurtmani rasmiylashtirish')}</h1>
       </div>
 
       {closed && (
         <div className="mt-5 flex items-center gap-3 rounded-2xl bg-night p-4 text-sm text-white">
-          <Icon name="clock" size={20} className="text-flame-400" /> Restoran hozir yopiq — buyurtmani ish vaqtida yuborishingiz mumkin.
+          <Icon name="clock" size={20} className="text-flame-400" /> {t('Restoran hozir yopiq — buyurtmani ish vaqtida yuborishingiz mumkin.')}
         </div>
       )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px] [&>*]:min-w-0">
         <div className="space-y-4">
           <section className="card p-5">
-            <h2 className="mb-4 flex items-center gap-2 font-semibold"><span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-xs text-paper">1</span> Aloqa ma'lumotlari</h2>
+            <h2 className="mb-4 flex items-center gap-2 font-semibold"><span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-xs text-paper">1</span> {t("Aloqa ma'lumotlari")}</h2>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Ismingiz" error={errors.customer_name}>
+              <Field label={t('Ismingiz')} error={errors.customer_name}>
                 <input className={cn('input', errors.customer_name && 'input-error')} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={100} />
               </Field>
-              <Field label="Telefon raqam" error={errors.customer_phone}>
+              <Field label={t('Telefon raqam')} error={errors.customer_phone}>
                 <input className={cn('input', errors.customer_phone && 'input-error')} value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} inputMode="tel" autoComplete="tel" />
               </Field>
             </div>
           </section>
 
           <section className="card p-5">
-            <h2 className="mb-4 flex items-center gap-2 font-semibold"><span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-xs text-paper">2</span> Qabul qilish usuli</h2>
+            <h2 className="mb-4 flex items-center gap-2 font-semibold"><span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-xs text-paper">2</span> {t('Qabul qilish usuli')}</h2>
             <OrderTypeToggle />
             {orderType === 'delivery' ? (
               <div className="mt-4 space-y-3">
@@ -136,32 +137,32 @@ export default function Checkout() {
                 <button type="button" onClick={openPicker} className={cn('flex w-full items-center gap-3 rounded-2xl bg-surface p-4 text-left transition hover:bg-surface-2', errors.address && 'ring-2 ring-brand-500')}>
                   <Icon name="pin" size={20} className="text-brand-600" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">{address?.address || 'Xaritadan manzilni tanlang'}</span>
-                    {address?.lat && <span className="text-xs text-ink-3">Xaritada belgilangan</span>}
+                    <span className="block truncate text-sm font-medium">{address?.address || t('Xaritadan manzilni tanlang')}</span>
+                    {address?.lat && <span className="text-xs text-ink-3">{t('Xaritada belgilangan')}</span>}
                   </span>
-                  <span className="text-xs font-semibold text-brand-600">{address ? "O'zgartirish" : 'Tanlash'}</span>
+                  <span className="text-xs font-semibold text-brand-600">{address ? t("O'zgartirish") : t('Tanlash')}</span>
                 </button>
-                {errors.address && <p className="text-xs text-brand-700">{errors.address}</p>}
-                <Field label="Podyezd, qavat, xonadon, mo'ljal">
-                  <input className="input" value={details} onChange={(e) => setDetails(e.target.value)} maxLength={255} placeholder="Masalan: 2-podyezd, 5-qavat, 24-xonadon" />
+                {errors.address && <p className="text-xs text-brand-700">{t(errors.address)}</p>}
+                <Field label={t("Podyezd, qavat, xonadon, mo'ljal")}>
+                  <input className="input" value={details} onChange={(e) => setDetails(e.target.value)} maxLength={255} placeholder={t('Masalan: 2-podyezd, 5-qavat, 24-xonadon')} />
                 </Field>
               </div>
             ) : (
               <p className="mt-4 rounded-2xl bg-surface p-4 text-sm">
-                <span className="block text-xs text-ink-3">Buyurtmani shu yerdan olib ketasiz:</span>
+                <span className="block text-xs text-ink-3">{t('Buyurtmani shu yerdan olib ketasiz:')}</span>
                 <span className="font-medium">{config?.restaurant.address}</span>
               </p>
             )}
             <div className="mt-3">
-              <Field label="Izoh (ixtiyoriy)">
-                <textarea className="input min-h-[80px] resize-y" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} placeholder="Masalan: piyozsiz, eshik qo'ng'irog'i ishlamaydi" />
+              <Field label={t('Izoh (ixtiyoriy)')}>
+                <textarea className="input min-h-[80px] resize-y" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} placeholder={t("Masalan: piyozsiz, eshik qo'ng'irog'i ishlamaydi")} />
               </Field>
             </div>
           </section>
 
           <section className="card p-5">
-            <h2 className="mb-4 flex items-center gap-2 font-semibold"><span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-xs text-paper">3</span> To'lov usuli</h2>
-            <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="To'lov usuli">
+            <h2 className="mb-4 flex items-center gap-2 font-semibold"><span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-xs text-paper">3</span> {t("To'lov usuli")}</h2>
+            <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={t("To'lov usuli")}>
               {PAYMENTS.map((p) => {
                 const available = config ? config.payments[p.v] : p.v === 'cash' || p.v === 'card_courier';
                 return (
@@ -181,8 +182,8 @@ export default function Checkout() {
                       {p.v === 'click' ? <b className="text-xs">click</b> : p.v === 'payme' ? <b className="text-[11px]">payme</b> : <Icon name={p.icon} size={20} />}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold">{p.label}</span>
-                      <span className="block text-xs text-ink-3">{available ? p.text : 'Tez orada ulanadi'}</span>
+                      <span className="block text-sm font-semibold">{t(p.label)}</span>
+                      <span className="block text-xs text-ink-3">{available ? t(p.text) : t('Tez orada ulanadi')}</span>
                     </span>
                     {payment === p.v && <Icon name="check" size={18} className="text-brand-600" strokeWidth={2.5} />}
                   </button>
@@ -190,14 +191,14 @@ export default function Checkout() {
               })}
             </div>
             {(payment === 'click' || payment === 'payme') && (
-              <p className="mt-3 text-xs text-ink-3">Tasdiqlagandan so'ng to'lov sahifasiga o'tasiz. Buyurtma to'lov tasdiqlangach "To'langan" bo'ladi.</p>
+              <p className="mt-3 text-xs text-ink-3">{t("Tasdiqlagandan so'ng to'lov sahifasiga o'tasiz. Buyurtma to'lov tasdiqlangach \"To'langan\" bo'ladi.")}</p>
             )}
           </section>
         </div>
 
         <aside className="lg:sticky lg:top-28 lg:self-start">
           <div className="card p-5">
-            <h2 className="mb-3 font-semibold">Buyurtmangiz</h2>
+            <h2 className="mb-3 font-semibold">{t('Buyurtmangiz')}</h2>
             <ul className="mb-4 space-y-2 border-b border-line/5 pb-4">
               {(quote?.items ?? []).map((l, i) => (
                 <li key={i} className="flex justify-between gap-3 text-sm">
@@ -214,13 +215,13 @@ export default function Checkout() {
                 </li>
               ))}
             </ul>
-            {quoteError ? <p className="text-sm font-medium text-brand-700">{quoteError.message}</p> : <Summary quote={quote} loading={loading} />}
-            {formError && <p className="mt-3 rounded-xl bg-brand-50 px-3 py-2 text-sm font-medium text-brand-700" role="alert">{formError}</p>}
+            {quoteError ? <p className="text-sm font-medium text-brand-700">{t(quoteError.message)}</p> : <Summary quote={quote} loading={loading} />}
+            {formError && <p className="mt-3 rounded-xl bg-brand-50 px-3 py-2 text-sm font-medium text-brand-700" role="alert">{t(formError)}</p>}
             <button type="submit" className="btn-primary mt-4 w-full py-3.5 text-base" disabled={submitting || !quote || !!quoteError || !quote.can_order || !!closed}>
               {submitting ? <Spinner /> : <Icon name="check" size={18} />}
               {submitting ? 'Yuborilmoqda...' : `Tasdiqlash${quote ? ` · ${money(quote.total)}` : ''}`}
             </button>
-            <p className="mt-3 text-center text-[11px] leading-relaxed text-ink-4">Narxlar server tomonidan qayta tekshiriladi. Tasdiqlash orqali siz buyurtma shartlariga rozilik bildirasiz.</p>
+            <p className="mt-3 text-center text-[11px] leading-relaxed text-ink-4">{t('Narxlar server tomonidan qayta tekshiriladi. Tasdiqlash orqali siz buyurtma shartlariga rozilik bildirasiz.')}</p>
           </div>
         </aside>
       </div>

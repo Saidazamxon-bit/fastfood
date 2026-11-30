@@ -12,6 +12,8 @@
 @layer base {
   /* Theme tokens (RGB triplets). Light = default, .dark on <html> = night theme */
   :root {
+    /* sticky header height (phone: 2 rows, tablet/desktop: 1 row) */
+    --hdr: 106px;
     --ink: 21 21 21; --ink-2: 43 43 43; --ink-3: 107 107 107; --ink-4: 163 163 163;
     --surface: 245 245 244; --surface-2: 235 235 233; --card: 255 255 255;
     --line: 0 0 0; --paper: 255 255 255;
@@ -23,7 +25,9 @@
     --line: 255 255 255; --paper: 21 21 21;
     color-scheme: dark;
   }
+  @media (min-width: 768px) { :root { --hdr: 76px; } }
   html {
+    scroll-padding-top: calc(var(--hdr) + 64px);
     -webkit-tap-highlight-color: transparent; text-rendering: optimizeLegibility;
     /* no double-tap zoom on phones */
     touch-action: manipulation;

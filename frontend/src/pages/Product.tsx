@@ -7,6 +7,7 @@ import { cn, money } from '../lib/format';
 import type { Product as ProductT, ProductOption } from '../lib/types';
 import { useFetch } from '../lib/useFetch';
 import { toast, useCart } from '../store';
+import { catName, t } from '../lib/i18n';
 
 function OptionRow({ o, selected, onClick, type }: { o: ProductOption; selected: boolean; onClick: () => void; type: 'radio' | 'checkbox' }) {
   return (
@@ -30,7 +31,7 @@ function OptionRow({ o, selected, onClick, type }: { o: ProductOption; selected:
         {selected && (type === 'radio' ? <span className="h-2 w-2 rounded-full bg-card" /> : <Icon name="check" size={12} strokeWidth={3} />)}
       </span>
       <span className="flex-1 font-medium">{o.name}</span>
-      <span className={cn('tabular-nums', o.price ? 'text-ink' : 'text-ink-4')}>{o.price ? `+${money(o.price)}` : 'Bepul'}</span>
+      <span className={cn('tabular-nums', o.price ? 'text-ink' : 'text-ink-4')}>{o.price ? `+${money(o.price)}` : t('Bepul')}</span>
     </button>
   );
 }
@@ -78,8 +79,8 @@ export default function Product() {
   }, [p, sizeId, sauceId, extras]);
 
   if (loading && !p) return <ProductSkeleton />;
-  if (error?.status === 404) return <EmptyState icon="search" title="Mahsulot topilmadi" text="Ehtimol, u menyudan olib tashlangan." action={<Link to="/menu" className="btn-dark">Menyuga qaytish</Link>} />;
-  if (error || !p) return <ErrorState message={error?.message ?? 'Xatolik'} onRetry={reload} />;
+  if (error?.status === 404) return <EmptyState icon="search" title={t('Mahsulot topilmadi')} text={t('Ehtimol, u menyudan olib tashlangan.')} action={<Link to="/menu" className="btn-dark">{t('Menyuga qaytish')}</Link>} />;
+  if (error || !p) return <ErrorState message={t(error?.message ?? 'Xatolik')} onRetry={reload} />;
 
   const discount = p.old_price && p.old_price > p.price ? Math.round((1 - p.price / p.old_price) * 100) : 0;
   const label = [
@@ -92,7 +93,7 @@ export default function Product() {
 
   const addToCart = () => {
     add({ product_id: p.id, slug: p.slug, name: p.name, image: p.image, quantity: qty, unit_price: unitPrice, size_id: sizeId, sauce_id: sauceId, extra_ids: extras, options_label: label });
-    toast(`${p.name} savatchaga qo'shildi`, 'success', { label: 'Savatcha', onClick: () => navigate('/cart') });
+    toast(t("{name} savatchaga qo'shildi", { name: p.name }), 'success', { label: 'Savatcha', onClick: () => navigate('/cart') });
   };
 
   return (
@@ -107,7 +108,7 @@ export default function Product() {
               <button
                 onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/menu'))}
                 className="btn-icon h-10 w-10 bg-card/95 text-ink shadow-card backdrop-blur"
-                aria-label="Orqaga"
+                aria-label={t('Orqaga')}
               >
                 <Icon name="left" size={22} />
               </button>
@@ -119,10 +120,10 @@ export default function Product() {
 
         {/* details */}
         <div className="relative z-10 -mx-4 -mt-6 rounded-t-[28px] bg-surface px-4 pt-6 md:mx-0 md:mt-0 md:px-0 md:pt-0">
-          <nav className="mb-3 hidden items-center gap-1 text-xs text-ink-3 md:flex" aria-label="Breadcrumb">
-            <Link to="/menu" className="hover:text-ink">Menyu</Link>
+          <nav className="mb-3 hidden items-center gap-1 text-xs text-ink-3 md:flex" aria-label={t('Breadcrumb')}>
+            <Link to="/menu" className="hover:text-ink">{t('Menyu')}</Link>
             <Icon name="right" size={12} />
-            <Link to={`/menu?category=${p.category_slug}`} className="hover:text-ink">{p.category_name}</Link>
+            <Link to={`/menu?category=${p.category_slug}`} className="hover:text-ink">{catName({ slug: p.category_slug, name: p.category_name })}</Link>
           </nav>
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -153,7 +154,7 @@ export default function Product() {
 
           {p.ingredients.length > 0 && (
             <section className="mt-6">
-              <h2 className="mb-3 text-base font-semibold">Tarkibi</h2>
+              <h2 className="mb-3 text-base font-semibold">{t('Tarkibi')}</h2>
               <div className="flex flex-wrap gap-2">
                 {p.ingredients.map((i) => (
                   <span key={i} className="rounded-xl bg-card px-3 py-2 text-xs font-medium shadow-card">{i}</span>
@@ -164,8 +165,8 @@ export default function Product() {
 
           {p.options.size.length > 0 && (
             <section className="mt-6">
-              <h2 className="mb-3 text-base font-semibold">Hajmi</h2>
-              <div className="grid grid-cols-2 gap-2 rounded-2xl bg-card p-1.5 shadow-card sm:grid-cols-3" role="radiogroup" aria-label="Hajm">
+              <h2 className="mb-3 text-base font-semibold">{t('Hajmi')}</h2>
+              <div className="grid grid-cols-2 gap-2 rounded-2xl bg-card p-1.5 shadow-card sm:grid-cols-3" role="radiogroup" aria-label={t('Hajm')}>
                 {p.options.size.map((o) => (
                   <button
                     key={o.id}
@@ -184,7 +185,7 @@ export default function Product() {
 
           {p.options.extra.length > 0 && (
             <section className="mt-6">
-              <h2 className="mb-3 text-base font-semibold">Qo'shimcha ingredientlar</h2>
+              <h2 className="mb-3 text-base font-semibold">{t("Qo'shimcha ingredientlar")}</h2>
               <div className="space-y-2">
                 {p.options.extra.map((o) => (
                   <OptionRow key={o.id} o={o} type="checkbox" selected={extras.includes(o.id)} onClick={() => setExtras((x) => (x.includes(o.id) ? x.filter((i) => i !== o.id) : [...x, o.id]))} />
@@ -195,8 +196,8 @@ export default function Product() {
 
           {p.options.sauce.length > 0 && (
             <section className="mt-6">
-              <h2 className="mb-3 text-base font-semibold">Sous</h2>
-              <div className="space-y-2" role="radiogroup" aria-label="Sous">
+              <h2 className="mb-3 text-base font-semibold">{t('Sous')}</h2>
+              <div className="space-y-2" role="radiogroup" aria-label={t('Sous')}>
                 {p.options.sauce.map((o) => (
                   <OptionRow key={o.id} o={o} type="radio" selected={sauceId === o.id} onClick={() => setSauceId(sauceId === o.id && !o.is_default ? null : o.id)} />
                 ))}
@@ -212,11 +213,11 @@ export default function Product() {
                 <Icon name="cart" size={20} />
                 {p.is_available ? (
                   <>
-                    <span>Savatchaga</span>
+                    <span>{t('Savatchaga')}</span>
                     <span className="ml-auto whitespace-nowrap tabular-nums">{money(unitPrice * qty)}</span>
                   </>
                 ) : (
-                  'Hozircha mavjud emas'
+                  t('Hozircha mavjud emas')
                 )}
               </button>
             </div>
@@ -226,7 +227,7 @@ export default function Product() {
 
       {p.related.length > 0 && (
         <section className="container-x mt-14">
-          <h2 className="section-title mb-4">Bu bilan birga olishadi</h2>
+          <h2 className="section-title mb-4">{t('Bu bilan birga olishadi')}</h2>
           <div className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 pb-2">
             {p.related.map((r) => (
               <div key={r.id} className="w-60 shrink-0">

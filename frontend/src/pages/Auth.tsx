@@ -7,6 +7,7 @@ import { api, ApiError } from '../lib/api';
 import { cn, dateTime, isValidPhone, maskPhone, money } from '../lib/format';
 import type { User } from '../lib/types';
 import { toast, useAuth, useMyOrders } from '../store';
+import { t } from '../lib/i18n';
 
 function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   return (
@@ -43,7 +44,7 @@ export function Login() {
     try {
       const r = await api.post<{ token: string; user: User }>('/auth/login', { phone, password });
       setSession(r.token, r.user);
-      toast(`Xush kelibsiz, ${r.user.name.split(' ')[0]}!`, 'success');
+      toast(t('Xush kelibsiz, {name}!', { name: r.user.name.split(' ')[0] }), 'success');
       navigate(from, { replace: true });
     } catch (err) {
       setError((err as ApiError).message);
@@ -53,19 +54,19 @@ export function Login() {
   };
 
   return (
-    <AuthShell title="Kirish" subtitle="Bonuslar, sevimlilar va buyurtmalar tarixi uchun hisobingizga kiring">
+    <AuthShell title={t('Kirish')} subtitle={t('Bonuslar, sevimlilar va buyurtmalar tarixi uchun hisobingizga kiring')}>
       <form onSubmit={submit} className="space-y-4" noValidate>
-        <Field label="Telefon raqam">
+        <Field label={t('Telefon raqam')}>
           <input className="input" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} inputMode="tel" autoComplete="tel" autoFocus />
         </Field>
-        <Field label="Parol">
+        <Field label={t('Parol')}>
           <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
         </Field>
-        {error && <p className="rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-700" role="alert">{error}</p>}
-        <button className="btn-primary w-full py-3.5" disabled={busy || !password}>{busy && <Spinner />} Kirish</button>
+        {error && <p className="rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-700" role="alert">{t(error)}</p>}
+        <button className="btn-primary w-full py-3.5" disabled={busy || !password}>{busy && <Spinner />} {t('Kirish')}</button>
       </form>
       <p className="mt-6 text-center text-sm text-ink-3">
-        Hisobingiz yo'qmi? <Link to="/register" state={location.state} className="font-semibold text-brand-600">Ro'yxatdan o'tish</Link>
+        {t("Hisobingiz yo'qmi?")} <Link to="/register" state={location.state} className="font-semibold text-brand-600">{t("Ro'yxatdan o'tish")}</Link>
       </p>
     </AuthShell>
   );
@@ -108,22 +109,22 @@ export function Register() {
   };
 
   return (
-    <AuthShell title="Ro'yxatdan o'tish" subtitle="Bir daqiqada hisob oching va har buyurtmadan keshbek oling">
+    <AuthShell title={t("Ro'yxatdan o'tish")} subtitle={t('Bir daqiqada hisob oching va har buyurtmadan keshbek oling')}>
       <form onSubmit={submit} className="space-y-4" noValidate>
-        <Field label="Ismingiz" error={errors.name}>
+        <Field label={t('Ismingiz')} error={errors.name}>
           <input className={cn('input', errors.name && 'input-error')} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoComplete="name" maxLength={100} />
         </Field>
-        <Field label="Telefon raqam" error={errors.phone}>
+        <Field label={t('Telefon raqam')} error={errors.phone}>
           <input className={cn('input', errors.phone && 'input-error')} value={form.phone} onChange={(e) => setForm({ ...form, phone: maskPhone(e.target.value) })} inputMode="tel" autoComplete="tel" />
         </Field>
-        <Field label="Parol" error={errors.password} hint="Kamida 8 ta belgi">
+        <Field label={t('Parol')} error={errors.password} hint={t('Kamida 8 ta belgi')}>
           <input className={cn('input', errors.password && 'input-error')} type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} autoComplete="new-password" maxLength={72} />
         </Field>
-        {error && !Object.keys(errors).length && <p className="rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-700" role="alert">{error}</p>}
-        <button className="btn-primary w-full py-3.5" disabled={busy}>{busy && <Spinner />} Ro'yxatdan o'tish</button>
+        {error && !Object.keys(errors).length && <p className="rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-700" role="alert">{t(error)}</p>}
+        <button className="btn-primary w-full py-3.5" disabled={busy}>{busy && <Spinner />} {t("Ro'yxatdan o'tish")}</button>
       </form>
       <p className="mt-6 text-center text-sm text-ink-3">
-        Hisobingiz bormi? <Link to="/login" state={location.state} className="font-semibold text-brand-600">Kirish</Link>
+        {t('Hisobingiz bormi?')} <Link to="/login" state={location.state} className="font-semibold text-brand-600">{t('Kirish')}</Link>
       </p>
     </AuthShell>
   );
@@ -141,11 +142,11 @@ export function OrdersLookup() {
 
   return (
     <div className="container-x max-w-2xl pt-6">
-      <h1 className="text-3xl font-bold tracking-tight">Buyurtmalarim</h1>
+      <h1 className="text-3xl font-bold tracking-tight">{t('Buyurtmalarim')}</h1>
 
       {orders.length > 0 && (
         <section className="mt-6">
-          <h2 className="mb-3 text-sm font-semibold text-ink-3">Shu qurilmadan berilgan buyurtmalar</h2>
+          <h2 className="mb-3 text-sm font-semibold text-ink-3">{t('Shu qurilmadan berilgan buyurtmalar')}</h2>
           <div className="space-y-2">
             {orders.map((o) => (
               <Link key={o.code} to={`/order/${o.code}?token=${o.token}`} className="flex items-center gap-4 rounded-3xl bg-card p-4 shadow-card transition hover:shadow-lift">
@@ -163,8 +164,8 @@ export function OrdersLookup() {
       )}
 
       <section className="card mt-6 p-6">
-        <h2 className="font-semibold">Buyurtmani kuzatish</h2>
-        <p className="mt-1 text-sm text-ink-3">Buyurtma raqami va telefon raqamingizni kiriting</p>
+        <h2 className="font-semibold">{t('Buyurtmani kuzatish')}</h2>
+        <p className="mt-1 text-sm text-ink-3">{t('Buyurtma raqami va telefon raqamingizni kiriting')}</p>
         <form
           className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]"
           onSubmit={(e) => {
@@ -172,16 +173,16 @@ export function OrdersLookup() {
             if (code.trim() && isValidPhone(phone)) navigate(`/order/${code.trim().toUpperCase().replace('#', '')}?phone=${encodeURIComponent(phone)}`);
           }}
         >
-          <input className="input uppercase" placeholder="Masalan: K7M2QX" value={code} onChange={(e) => setCode(e.target.value)} maxLength={12} aria-label="Buyurtma raqami" />
-          <input className="input" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} inputMode="tel" aria-label="Telefon raqam" />
-          <button className="btn-dark" disabled={!code.trim() || !isValidPhone(phone)}>Qidirish</button>
+          <input className="input uppercase" placeholder={t('Masalan: K7M2QX')} value={code} onChange={(e) => setCode(e.target.value)} maxLength={12} aria-label={t('Buyurtma raqami')} />
+          <input className="input" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} inputMode="tel" aria-label={t('Telefon raqam')} />
+          <button className="btn-dark" disabled={!code.trim() || !isValidPhone(phone)}>{t('Qidirish')}</button>
         </form>
       </section>
 
       <div className="mt-6 rounded-3xl bg-night p-6 text-white">
-        <h3 className="font-semibold">Hisob oching — tarix doim saqlanadi</h3>
-        <p className="mt-1 text-sm text-white/60">Barcha buyurtmalar, bonuslar va saqlangan manzillar bir joyda.</p>
-        <Link to="/register" className="btn-primary mt-4">Ro'yxatdan o'tish</Link>
+        <h3 className="font-semibold">{t('Hisob oching — tarix doim saqlanadi')}</h3>
+        <p className="mt-1 text-sm text-white/60">{t('Barcha buyurtmalar, bonuslar va saqlangan manzillar bir joyda.')}</p>
+        <Link to="/register" className="btn-primary mt-4">{t("Ro'yxatdan o'tish")}</Link>
       </div>
     </div>
   );

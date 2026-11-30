@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import { EmptyState, Spinner, Toaster } from './components/ui';
@@ -8,6 +8,10 @@ import Product from './pages/Product';
 import Cart from './pages/Cart';
 import { UpdatePrompt } from './pwa/Pwa';
 import { useAuth, useConfig } from './store';
+import { usePrefs } from './lib/prefs';
+import { t } from './lib/i18n';
+import Splash, { shouldShowSplash } from './onboarding/Splash';
+const Onboarding = lazy(() => import('./onboarding/Onboarding'));
 
 // Secondary routes are split into separate chunks
 const Checkout = lazy(() => import('./pages/Checkout'));
@@ -34,12 +38,26 @@ function PageFallback() {
 }
 
 function NotFound() {
-  return <EmptyState icon="search" title="Sahifa topilmadi" text="Havola eskirgan yoki noto'g'ri kiritilgan." action={<Link to="/" className="btn-dark">Bosh sahifaga</Link>} />;
+  return <EmptyState icon="search" title={t('Sahifa topilmadi')} text={t("Havola eskirgan yoki noto'g'ri kiritilgan.")} action={<Link to="/" className="btn-dark">{t('Bosh sahifaga')}</Link>} />;
+}
+
+/** First launch: language → country → city → address. Not shown for admin or deep links to an order. */
+function needsOnboarding(onboarded: boolean) {
+  if (onboarded) return false;
+  const p = window.location.pathname;
+  return !(p.startsWith('/admin') || p.startsWith('/order/'));
 }
 
 export default function App() {
   const loadConfig = useConfig((s) => s.load);
   const refreshUser = useAuth((s) => s.refresh);
+  const lang = usePrefs((s) => s.lang);
+  const onboarded = usePrefs((s) => s.onboarded);
+  const [splash, setSplash] = useState(shouldShowSplash);
+  const endSplash = useCallback(() => setSplash(false), []);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   useEffect(() => {
     loadConfig();
@@ -48,8 +66,9 @@ export default function App() {
     return () => clearInterval(id);
   }, [loadConfig, refreshUser]);
 
+  // key={lang}: the whole UI re-renders in the new language at once
   return (
-    <BrowserRouter>
+    <BrowserRouter key={lang}>
       <Suspense fallback={<PageFallback />}>
         <Routes>
           <Route path="/admin/*" element={<AdminApp />} />
@@ -75,6 +94,12 @@ export default function App() {
           </Route>
         </Routes>
       </Suspense>
+      {needsOnboarding(onboarded) && !splash && (
+        <Suspense fallback={null}>
+          <Onboarding />
+        </Suspense>
+      )}
+      {splash && <Splash onDone={endSplash} />}
       <Toaster />
       <UpdatePrompt />
     </BrowserRouter>

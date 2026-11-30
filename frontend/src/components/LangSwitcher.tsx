@@ -1,0 +1,37 @@
+import { t } from '../lib/i18n';
+import { cn } from '../lib/format';
+import { usePrefs, type Lang } from '../lib/prefs';
+
+export const LANG_OPTIONS: { v: Lang; short: string; label: string; flag: string }[] = [
+  { v: 'uz', short: 'UZ', label: "O'zbekcha", flag: '🇺🇿' },
+  { v: 'ru', short: 'RU', label: 'Русский', flag: '🇷🇺' },
+  { v: 'en', short: 'EN', label: 'English', flag: '🇬🇧' },
+];
+
+/** UZ / RU / EN segmented control — persists and re-renders the whole app */
+export default function LangSwitcher({ onDark = false, className }: { onDark?: boolean; className?: string }) {
+  const { lang, setLang } = usePrefs();
+  return (
+    <div role="radiogroup" aria-label={t('Til')} className={cn('inline-flex shrink-0 items-center gap-0.5 rounded-full p-1', onDark ? 'bg-white/10 ring-1 ring-white/10' : 'bg-surface ring-1 ring-line/5', className)}>
+      {LANG_OPTIONS.map((o) => {
+        const active = lang === o.v;
+        return (
+          <button
+            key={o.v}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            title={o.label}
+            onClick={() => setLang(o.v)}
+            className={cn(
+              'rounded-full px-3 py-1.5 text-xs font-semibold transition',
+              active ? (onDark ? 'bg-white text-night' : 'bg-card text-ink shadow-sm') : onDark ? 'text-white/60 hover:text-white' : 'text-ink-3 hover:text-ink'
+            )}
+          >
+            {o.short}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
