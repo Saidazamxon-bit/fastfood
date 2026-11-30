@@ -8,8 +8,10 @@ return [
     'env' => 'production',            // 'production' | 'development'
     'timezone' => 'Asia/Tashkent',
 
-    // Public URL of the site (no trailing slash). Used for payment return URLs.
+    // Public URL of the site (no trailing slash). Used for payment return URLs and Telegram links.
     'app_url' => 'https://example.uz',
+    // Public URL of THIS API, only when the frontend lives elsewhere (e.g. Vercel). Empty = app_url + /api
+    'api_url' => '',
 
     // Create tables + demo menu automatically on an empty database (otherwise import database/*.sql)
     'auto_install' => false,

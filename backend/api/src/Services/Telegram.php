@@ -46,6 +46,13 @@ final class Telegram
         return rtrim((string)(Config::get('app_url') ?? ''), '/');
     }
 
+    /** Public URL of this API. Differs from app_url when the frontend is hosted elsewhere (e.g. Vercel). */
+    public static function apiUrl(): string
+    {
+        $api = rtrim((string)(Config::get('api_url') ?? ''), '/');
+        return $api !== '' ? $api : self::appUrl() . '/api';
+    }
+
     public static function botUsername(): string
     {
         return self::enabled() ? Settings::get('telegram_bot_username') : '';
@@ -210,8 +217,9 @@ final class Telegram
             return ['ok' => false, 'error' => 'TELEGRAM_BOT_TOKEN sozlanmagan'];
         }
         $app = self::appUrl();
-        if (!str_starts_with($app, 'https://')) {
-            return ['ok' => false, 'error' => "APP_URL https:// bilan boshlanishi kerak (Telegram faqat HTTPS bilan ishlaydi)"];
+        $api = self::apiUrl();
+        if (!str_starts_with($app, 'https://') || !str_starts_with($api, 'https://')) {
+            return ['ok' => false, 'error' => "app_url va api_url https:// bilan boshlanishi kerak (Telegram faqat HTTPS bilan ishlaydi)"];
         }
         $me = self::api('getMe');
         if (!$me) {
@@ -222,7 +230,7 @@ final class Telegram
         Settings::reset();
 
         $hook = self::api('setWebhook', [
-            'url' => $app . '/api/telegram/webhook',
+            'url' => $api . '/telegram/webhook',
             'secret_token' => self::webhookSecret(),
             'allowed_updates' => ['message'],
             'drop_pending_updates' => true,
@@ -234,7 +242,7 @@ final class Telegram
             ['command' => 'id', 'description' => 'Chat ID (admin xabarlari uchun)'],
         ]]);
         self::api('setMyDescription', ['description' => "$name — tez yetkazib berish. Menyuni oching va bir necha bosishda buyurtma bering."]);
-        return ['ok' => (bool)$hook, 'username' => $username, 'webhook' => $app . '/api/telegram/webhook', 'error' => $hook ? null : "Webhookni o'rnatib bo'lmadi"];
+        return ['ok' => (bool)$hook, 'username' => $username, 'webhook' => $api . '/telegram/webhook', 'error' => $hook ? null : "Webhookni o'rnatib bo'lmadi"];
     }
 
     public static function handleUpdate(array $u): void

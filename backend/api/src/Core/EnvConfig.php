@@ -67,6 +67,7 @@ final class EnvConfig
             'env' => self::env('APP_ENV') ?? 'production',
             'timezone' => self::env('APP_TIMEZONE') ?? 'Asia/Tashkent',
             'app_url' => $appUrl ?? '',
+            'api_url' => self::env('API_URL') ?? '',
             'db' => $db,
             'cors_origins' => array_filter(explode(',', self::env('CORS_ORIGINS') ?? '')),
             'trust_proxy' => true,
