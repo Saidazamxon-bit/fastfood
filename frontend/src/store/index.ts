@@ -47,6 +47,11 @@ interface CartState {
   setPromo: (code: string) => void;
   setOrderType: (t: 'delivery' | 'pickup') => void;
   setUseBonus: (v: boolean) => void;
+  /** pickup branch chosen by the customer (null = nearest / first in their city) */
+  branchId: number | null;
+  setBranch: (id: number | null) => void;
+  branchSheet: boolean;
+  openBranches: (open: boolean) => void;
 }
 
 export const useCart = create<CartState>()(
@@ -75,8 +80,12 @@ export const useCart = create<CartState>()(
       setPromo: (promoCode) => set({ promoCode }),
       setOrderType: (orderType) => set({ orderType }),
       setUseBonus: (useBonus) => set({ useBonus }),
+      branchId: null,
+      setBranch: (branchId) => set({ branchId, branchSheet: false }),
+      branchSheet: false,
+      openBranches: (branchSheet) => set({ branchSheet }),
     }),
-    { name: 'ff_cart', storage: safeStorage, partialize: (s) => ({ lines: s.lines, promoCode: s.promoCode, orderType: s.orderType, useBonus: s.useBonus }) }
+    { name: 'ff_cart', storage: safeStorage, partialize: (s) => ({ lines: s.lines, promoCode: s.promoCode, orderType: s.orderType, useBonus: s.useBonus, branchId: s.branchId }) }
   )
 );
 

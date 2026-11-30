@@ -35,7 +35,7 @@ final class Installer
         $seedVersion = (string)(Config::get('seed_version') ?? '');
         $flag = sys_get_temp_dir() . '/ff_installed_' . md5((string)Config::get('db.host') . Config::get('db.name') . $seedVersion);
         $catalogVersion = (string)(Config::get('catalog_version') ?? '');
-        $flag .= md5($catalogVersion);
+        $flag .= md5($catalogVersion) . self::MIGRATION;
         if (is_file($flag)) {
             return;
         }
@@ -49,7 +49,83 @@ final class Installer
         } elseif ($catalogVersion !== '' && self::storedSeedVersion('catalog_version') !== $catalogVersion) {
             self::syncCatalog($catalogVersion);
         }
+        self::migrate();
         @touch($flag);
+    }
+
+    /** Shared hosting without auto-install: still apply additive migrations once per server */
+    public static function ensureMigrated(): void
+    {
+        $flag = sys_get_temp_dir() . '/ff_migrated_' . md5((string)Config::get('db.host') . Config::get('db.name')) . self::MIGRATION;
+        if (is_file($flag) || !self::isInstalled()) {
+            return;
+        }
+        self::migrate();
+        @touch($flag);
+    }
+
+    /** Bump when migrate() gains a step, so every server instance runs it once. */
+    private const MIGRATION = 'm2';
+
+    /**
+     * Additive, idempotent schema changes for databases created by an older version.
+     * Never drops or rewrites existing data.
+     */
+    public static function migrate(): void
+    {
+        $pdo = Db::pdo();
+        if (Db::isPg()) {
+            $pdo->exec("CREATE TABLE IF NOT EXISTS branches (
+                id SERIAL PRIMARY KEY,
+                name VARCHAR(100) NOT NULL,
+                city VARCHAR(40) NOT NULL DEFAULT 'tashkent',
+                address VARCHAR(255) NOT NULL DEFAULT '',
+                phone VARCHAR(20) NOT NULL DEFAULT '',
+                lat NUMERIC(10,7) NOT NULL,
+                lng NUMERIC(10,7) NOT NULL,
+                is_active SMALLINT NOT NULL DEFAULT 1,
+                sort_order INTEGER NOT NULL DEFAULT 0,
+                created_at TIMESTAMP(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0)
+            )");
+            $pdo->exec('ALTER TABLE orders ADD COLUMN IF NOT EXISTS branch_id INTEGER NULL,
+                ADD COLUMN IF NOT EXISTS branch_name VARCHAR(100) NULL,
+                ADD COLUMN IF NOT EXISTS branch_address VARCHAR(255) NULL');
+        } else {
+            $pdo->exec("CREATE TABLE IF NOT EXISTS branches (
+                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                name VARCHAR(100) NOT NULL,
+                city VARCHAR(40) NOT NULL DEFAULT 'tashkent',
+                address VARCHAR(255) NOT NULL DEFAULT '',
+                phone VARCHAR(20) NOT NULL DEFAULT '',
+                lat DECIMAL(10,7) NOT NULL,
+                lng DECIMAL(10,7) NOT NULL,
+                is_active TINYINT(1) NOT NULL DEFAULT 1,
+                sort_order INT NOT NULL DEFAULT 0,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+            $have = array_column(Db::all(
+                "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders'"
+            ), 'COLUMN_NAME');
+            foreach (['branch_id' => 'INT UNSIGNED NULL', 'branch_name' => 'VARCHAR(100) NULL', 'branch_address' => 'VARCHAR(255) NULL'] as $col => $type) {
+                if (!in_array($col, $have, true)) {
+                    $pdo->exec("ALTER TABLE orders ADD COLUMN $col $type");
+                }
+            }
+        }
+        // the existing restaurant becomes the first branch
+        if ((int)Db::value('SELECT COUNT(*) FROM branches') === 0) {
+            Settings::reset();
+            Db::insert('branches', [
+                'name' => Settings::get('restaurant_name') ?: 'Appetit',
+                'city' => 'tashkent',
+                'address' => Settings::get('restaurant_address'),
+                'phone' => Settings::get('restaurant_phone'),
+                'lat' => Settings::float('restaurant_lat'),
+                'lng' => Settings::float('restaurant_lng'),
+                'is_active' => 1,
+                'sort_order' => 0,
+            ]);
+        }
     }
 
     private static function storedSeedVersion(string $key = 'seed_version'): ?string

@@ -49,6 +49,8 @@ final class OrderService
             'comment' => 'string|max:500',
             'lat' => 'numeric',
             'lng' => 'numeric',
+            'branch_id' => 'int',
+            'city' => 'string|max:40',
         ]);
         if ($data['order_type'] === 'delivery' && empty($data['address'])) {
             throw HttpException::unprocessable('Yetkazib berish manzilini kiriting', ['address' => 'Majburiy maydon']);
@@ -72,6 +74,8 @@ final class OrderService
                 'order_type' => $data['order_type'],
                 'lat' => $data['order_type'] === 'delivery' ? ($data['lat'] ?? null) : null,
                 'lng' => $data['order_type'] === 'delivery' ? ($data['lng'] ?? null) : null,
+                'branch_id' => $data['branch_id'] ?? null,
+                'city' => $data['city'] ?? null,
                 'promo_code' => $input['promo_code'] ?? '',
                 'use_bonus' => !empty($input['use_bonus']),
                 'phone' => $data['customer_phone'],
@@ -102,6 +106,9 @@ final class OrderService
                 'lat' => $data['order_type'] === 'delivery' && isset($data['lat']) ? $data['lat'] : null,
                 'lng' => $data['order_type'] === 'delivery' && isset($data['lng']) ? $data['lng'] : null,
                 'distance_km' => $quote['distance_km'],
+                'branch_id' => $quote['branch']['id'] ?: null,
+                'branch_name' => $quote['branch']['name'] ?: null,
+                'branch_address' => $quote['branch']['address'] ?: null,
                 'comment' => $data['comment'] ?? null,
                 'subtotal' => $quote['subtotal'],
                 'discount' => $quote['discount'],
@@ -241,6 +248,7 @@ final class OrderService
             'lat' => $o['lat'] !== null ? (float)$o['lat'] : null,
             'lng' => $o['lng'] !== null ? (float)$o['lng'] : null,
             'distance_km' => $o['distance_km'] !== null ? (float)$o['distance_km'] : null,
+            'branch' => !empty($o['branch_name']) ? ['id' => (int)$o['branch_id'], 'name' => $o['branch_name'], 'address' => $o['branch_address']] : null,
             'comment' => $o['comment'],
             'subtotal' => (int)$o['subtotal'],
             'discount' => (int)$o['discount'],

@@ -7,10 +7,10 @@ import { cn } from '../lib/format';
 import { CITIES, COUNTRIES, cityById, usePrefs, type Lang } from '../lib/prefs';
 import { useAddress, useCart } from '../store';
 
-const LANGS: { v: Lang; flag: string; label: string; hint: string }[] = [
-  { v: 'uz', flag: '🇺🇿', label: "O'zbekcha", hint: 'Davom etish' },
-  { v: 'ru', flag: '🇷🇺', label: 'Русский', hint: 'Продолжить' },
-  { v: 'en', flag: '🇬🇧', label: 'English', hint: 'Continue' },
+const LANGS: { v: Lang; flag: string; label: string; hint: string; title: string; sub: string }[] = [
+  { v: 'uz', flag: '🇺🇿', label: "O'zbekcha", hint: 'Davom etish', title: 'Tilni tanlang', sub: 'Ilova shu tilda ishlaydi. Keyin profilda almashtirish mumkin.' },
+  { v: 'ru', flag: '🇷🇺', label: 'Русский', hint: 'Продолжить', title: 'Выберите язык', sub: 'Приложение будет на этом языке. Его можно сменить в профиле.' },
+  { v: 'en', flag: '🇬🇧', label: 'English', hint: 'Continue', title: 'Choose your language', sub: 'The app will use this language. You can change it in your profile.' },
 ];
 
 type Step = 'lang' | 'country' | 'city' | 'address';
@@ -88,8 +88,8 @@ export default function Onboarding() {
     return (
       <Shell
         step="lang"
-        title="Tilni tanlang · Выберите язык"
-        subtitle="Choose your language"
+        title={LANGS.find((l) => l.v === lang)?.title ?? 'Tilni tanlang'}
+        subtitle={LANGS.find((l) => l.v === lang)?.sub}
         footer={<button className="btn-primary w-full py-4 text-base" onClick={() => go('country')}>{LANGS.find((l) => l.v === lang)?.hint}</button>}
       >
         <div className="space-y-2.5 px-5 pb-6" role="radiogroup">

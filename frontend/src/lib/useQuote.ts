@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { api, ApiError } from './api';
 import type { CartLine, Quote } from './types';
+import { usePrefs } from './prefs';
+import { currentPickupBranch } from '../components/Branches';
 
 export interface QuoteInput {
   lines: CartLine[];
@@ -21,6 +23,8 @@ export function quoteBody(i: QuoteInput) {
     promo_code: i.promoCode || '',
     use_bonus: !!i.useBonus,
     phone: i.phone || undefined,
+    branch_id: i.orderType === 'pickup' ? currentPickupBranch()?.id || undefined : undefined,
+    city: usePrefs.getState().city,
   };
 }
 

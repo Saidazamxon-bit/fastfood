@@ -151,15 +151,23 @@ final class PricingService
         // ---- delivery
         $deliveryFee = 0;
         $distance = null;
+        $lat = isset($input['lat']) && is_numeric($input['lat']) ? (float)$input['lat'] : null;
+        $lng = isset($input['lng']) && is_numeric($input['lng']) ? (float)$input['lng'] : null;
+        $city = isset($input['city']) && is_string($input['city']) ? $input['city'] : null;
+        if ($orderType === 'pickup') {
+            // the branch the customer picked, otherwise the nearest / first one in their city
+            $branch = (isset($input['branch_id']) && is_numeric($input['branch_id']) ? Branches::find((int)$input['branch_id']) : null)
+                ?? Branches::nearest($lat, $lng, $city);
+        } else {
+            $branch = Branches::nearest($lat, $lng, $city);
+        }
         if ($orderType === 'delivery') {
-            $lat = isset($input['lat']) && is_numeric($input['lat']) ? (float)$input['lat'] : null;
-            $lng = isset($input['lng']) && is_numeric($input['lng']) ? (float)$input['lng'] : null;
             $deliveryFee = Settings::int('delivery_base_fee');
             if ($lat !== null && $lng !== null) {
                 if ($lat < -90 || $lat > 90 || $lng < -180 || $lng > 180) {
                     throw HttpException::unprocessable('Koordinatalar noto\'g\'ri');
                 }
-                $distance = round(Util::distanceKm(Settings::float('restaurant_lat'), Settings::float('restaurant_lng'), $lat, $lng), 2);
+                $distance = round(Util::distanceKm($branch['lat'], $branch['lng'], $lat, $lng), 2);
                 $maxKm = Settings::float('delivery_max_km');
                 if ($maxKm > 0 && $distance > $maxKm) {
                     throw HttpException::unprocessable(
@@ -208,6 +216,7 @@ final class PricingService
             'promo_error' => $promoError,
             'delivery_fee' => $deliveryFee,
             'distance_km' => $distance,
+            'branch' => Branches::present($branch),
             'bonus_available' => $bonusAvailable,
             'bonus_used' => $bonusUsed,
             'bonus_earned' => $bonusEarned,

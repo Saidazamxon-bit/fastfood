@@ -10,6 +10,7 @@ import { useFetch } from '../lib/useFetch';
 import { toast, useAddress, useAuth, useCart, useConfig, useMyOrders } from '../store';
 import { OrderTypeToggle, Summary } from './Cart';
 import { t } from '../lib/i18n';
+import { usePickupBranch } from '../components/Branches';
 
 const PAYMENTS: { v: PaymentMethod; label: string; text: string; icon: IconName }[] = [
   { v: 'cash', label: 'Naqd pul', text: 'Kuryerga yoki kassada', icon: 'cash' },
@@ -20,7 +21,8 @@ const PAYMENTS: { v: PaymentMethod; label: string; text: string; icon: IconName 
 
 export default function Checkout() {
   const navigate = useNavigate();
-  const { lines, orderType, promoCode, useBonus, clear } = useCart();
+  const { lines, orderType, promoCode, useBonus, clear, openBranches } = useCart();
+  const branch = usePickupBranch();
   const { current: address, openPicker, set: setAddress } = useAddress();
   const { user, token } = useAuth();
   const config = useConfig((s) => s.config);
@@ -148,10 +150,15 @@ export default function Checkout() {
                 </Field>
               </div>
             ) : (
-              <p className="mt-4 rounded-2xl bg-surface p-4 text-sm">
-                <span className="block text-xs text-ink-3">{t('Buyurtmani shu yerdan olib ketasiz:')}</span>
-                <span className="font-medium">{config?.restaurant.address}</span>
-              </p>
+              <button type="button" onClick={() => openBranches(true)} className="mt-4 flex w-full items-center gap-3 rounded-2xl bg-surface p-4 text-left text-sm transition hover:bg-surface-2">
+                <Icon name="store" size={18} className="shrink-0 text-brand-600" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs text-ink-3">{t('Buyurtmani shu yerdan olib ketasiz:')}</span>
+                  <span className="block font-semibold">{branch?.name}</span>
+                  <span className="block text-ink-2">{branch?.address}</span>
+                </span>
+                <span className="text-xs font-semibold text-brand-600">{t("O'zgartirish")}</span>
+              </button>
             )}
             <div className="mt-3">
               <Field label={t('Izoh (ixtiyoriy)')}>

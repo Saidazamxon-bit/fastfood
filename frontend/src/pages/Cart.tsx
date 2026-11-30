@@ -7,6 +7,7 @@ import type { Quote } from '../lib/types';
 import { useQuote } from '../lib/useQuote';
 import { useAddress, useAuth, useCart, useConfig } from '../store';
 import { t } from '../lib/i18n';
+import { usePickupBranch } from '../components/Branches';
 
 export function OrderTypeToggle() {
   const { orderType, setOrderType } = useCart();
@@ -73,12 +74,13 @@ export function Summary({ quote, loading }: { quote: Quote | null; loading: bool
 
 export default function Cart() {
   const navigate = useNavigate();
-  const { lines, setQty, remove, clear, promoCode, setPromo, orderType, useBonus, setUseBonus } = useCart();
+  const { lines, setQty, remove, clear, promoCode, setPromo, orderType, useBonus, setUseBonus, openBranches, branchId } = useCart();
+  const branch = usePickupBranch();
+  void branchId; // re-quote when the pickup branch changes
   const address = useAddress((s) => s.current);
   const openPicker = useAddress((s) => s.openPicker);
   const user = useAuth((s) => s.user);
   const token = useAuth((s) => s.token);
-  const config = useConfig((s) => s.config);
   const [promoInput, setPromoInput] = useState(promoCode);
 
   const { quote, error, loading } = useQuote({ lines, orderType, lat: address?.lat, lng: address?.lng, promoCode, useBonus }, token);
@@ -183,14 +185,16 @@ export default function Cart() {
               <Icon name="right" size={18} className="text-ink-4" />
             </button>
           )}
-          {orderType === 'pickup' && config && (
-            <div className="flex items-center gap-3 rounded-3xl bg-card p-4 shadow-card">
+          {orderType === 'pickup' && branch && (
+            <button onClick={() => openBranches(true)} className="flex w-full items-center gap-3 rounded-3xl bg-card p-4 text-left shadow-card">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-ink text-paper"><Icon name="store" size={20} /></span>
-              <span className="text-sm">
+              <span className="min-w-0 flex-1 text-sm">
                 <span className="block text-xs text-ink-3">{t('Olib ketish manzili')}</span>
-                <span className="font-medium">{config.restaurant.address}</span>
+                <span className="block font-semibold">{branch.name}</span>
+                <span className="block truncate text-ink-2">{branch.address}</span>
               </span>
-            </div>
+              <span className="text-xs font-semibold text-brand-600">{t("O'zgartirish")}</span>
+            </button>
           )}
 
           {user && (quote?.bonus_available ?? 0) > 0 && (

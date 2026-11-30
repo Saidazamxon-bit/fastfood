@@ -5,6 +5,8 @@ import { useAddress, useConfig, type DeliveryAddress } from '../store';
 import Icon from './Icon';
 import { Sheet, Spinner } from './ui';
 import { t } from '../lib/i18n';
+import { cityById, usePrefs } from '../lib/prefs';
+import { nearestBranch, useBranches } from './Branches';
 
 const NOMINATIM = 'https://nominatim.openstreetmap.org';
 
@@ -27,21 +29,26 @@ function shortAddress(a: Record<string, string> | undefined, fallback: string): 
 /** Estimates delivery fee on the client (server recalculates on checkout) */
 export function useDeliveryEstimate(lat: number | null, lng: number | null) {
   const config = useConfig((s) => s.config);
+  const branches = useBranches();
   if (!config || lat === null || lng === null) return null;
-  const d = haversine(config.restaurant.lat, config.restaurant.lng, lat, lng);
+  // measured from the nearest branch, exactly like the server does
+  const b = nearestBranch(branches, lat, lng);
+  const d = b ? haversine(b.lat, b.lng, lat, lng) : haversine(config.restaurant.lat, config.restaurant.lng, lat, lng);
   const tooFar = config.delivery.max_km > 0 && d > config.delivery.max_km;
   const fee = config.delivery.base_fee + (d > config.delivery.free_radius_km ? Math.ceil(d - config.delivery.free_radius_km) * config.delivery.per_km : 0);
   return { distance: d, fee, tooFar, maxKm: config.delivery.max_km };
 }
 
-export function AddressPickerBody({ initial, onConfirm }: { initial: DeliveryAddress | null; onConfirm: (a: DeliveryAddress) => void }) {
+/** `pinOnly`: just pick a point + address (admin branch editor) — no delivery-zone check */
+export function AddressPickerBody({ initial, onConfirm, pinOnly = false }: { initial: DeliveryAddress | null; onConfirm: (a: DeliveryAddress) => void; pinOnly?: boolean }) {
   const config = useConfig((s) => s.config);
   const mapEl = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
-  const [center, setCenter] = useState<{ lat: number; lng: number }>(() => ({
-    lat: initial?.lat ?? config?.restaurant.lat ?? 41.3111,
-    lng: initial?.lng ?? config?.restaurant.lng ?? 69.2797,
-  }));
+  const branches = useBranches();
+  const [center, setCenter] = useState<{ lat: number; lng: number }>(() => {
+    const city = cityById(usePrefs.getState().city);
+    return { lat: initial?.lat ?? city?.lat ?? config?.restaurant.lat ?? 41.3111, lng: initial?.lng ?? city?.lng ?? config?.restaurant.lng ?? 69.2797 };
+  });
   const [address, setAddress] = useState(initial?.address ?? '');
   const [details, setDetails] = useState(initial?.details ?? '');
   const [geocoding, setGeocoding] = useState(false);
@@ -50,7 +57,8 @@ export function AddressPickerBody({ initial, onConfirm }: { initial: DeliveryAdd
   const [mapFailed, setMapFailed] = useState(false);
   const [locating, setLocating] = useState(false);
   const skipGeocode = useRef(!!initial?.address);
-  const estimate = useDeliveryEstimate(center.lat, center.lng);
+  const rawEstimate = useDeliveryEstimate(center.lat, center.lng);
+  const estimate = pinOnly ? null : rawEstimate;
 
   // init map (leaflet is loaded lazily to keep the main bundle small)
   useEffect(() => {
@@ -64,13 +72,10 @@ export function AddressPickerBody({ initial, onConfirm }: { initial: DeliveryAdd
           attribution: '&copy; OpenStreetMap',
         }).addTo(map);
         L.control.zoom({ position: 'bottomright' }).addTo(map);
-        if (config) {
-          L.circle([config.restaurant.lat, config.restaurant.lng], {
-            radius: config.delivery.max_km * 1000,
-            color: '#e0261a',
-            weight: 1,
-            fillOpacity: 0.03,
-          }).addTo(map);
+        if (config && config.delivery.max_km > 0) {
+          for (const b of branches) {
+            L.circle([b.lat, b.lng], { radius: config.delivery.max_km * 1000, color: '#e63226', weight: 1, fillOpacity: 0.03 }).addTo(map);
+          }
         }
         map.on('moveend', () => {
           const c = map.getCenter();
@@ -122,7 +127,7 @@ export function AddressPickerBody({ initial, onConfirm }: { initial: DeliveryAdd
     const ctrl = new AbortController();
     const t = setTimeout(async () => {
       try {
-        const vb = config ? `&viewbox=${config.restaurant.lng - 0.4},${config.restaurant.lat + 0.3},${config.restaurant.lng + 0.4},${config.restaurant.lat - 0.3}` : '';
+        const vb = `&viewbox=${center.lng - 0.4},${center.lat + 0.3},${center.lng + 0.4},${center.lat - 0.3}`;
         const r = await fetch(`${NOMINATIM}/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=uz&accept-language=uz${vb}&q=${encodeURIComponent(query)}`, { signal: ctrl.signal });
         setResults(await r.json());
       } catch {
@@ -216,7 +221,7 @@ export function AddressPickerBody({ initial, onConfirm }: { initial: DeliveryAdd
           <span className="label flex items-center gap-2">{t('Manzil')} {geocoding && <Spinner className="h-3 w-3 text-ink-4" />}</span>
           <input className="input" value={address} onChange={(e) => setAddress(e.target.value)} placeholder={t("Ko'cha, uy raqami")} maxLength={255} />
         </div>
-        <div>
+        <div className={pinOnly ? 'hidden' : undefined}>
           <span className="label">{t("Podyezd, qavat, xonadon, mo'ljal")}</span>
           <input className="input" value={details} onChange={(e) => setDetails(e.target.value)} placeholder={t('Masalan: 2-podyezd, 5-qavat, 24-xonadon')} maxLength={255} />
         </div>
@@ -227,8 +232,8 @@ export function AddressPickerBody({ initial, onConfirm }: { initial: DeliveryAdd
               <span>{t('Bu manzil yetkazib berish hududidan tashqarida ({d} km, maksimal {max} km)', { d: estimate.distance.toFixed(1), max: estimate.maxKm })}</span>
             ) : (
               <span>
-                Restorangacha {estimate.distance.toFixed(1)} km · yetkazib berish taxminan <b>{money(estimate.fee)}</b>
-                {config && config.delivery.free_from > 0 && <span className="text-ink-3"> ({money(config.delivery.free_from)} dan bepul)</span>}
+                {t('Filialgacha {d} km · yetkazib berish taxminan', { d: estimate.distance.toFixed(1) })} <b>{money(estimate.fee)}</b>
+                {config && config.delivery.free_from > 0 && <span className="text-ink-3"> ({t('{sum} dan bepul', { sum: money(config.delivery.free_from) })})</span>}
               </span>
             )}
           </div>
@@ -238,7 +243,7 @@ export function AddressPickerBody({ initial, onConfirm }: { initial: DeliveryAdd
           disabled={address.trim().length < 5 || !!estimate?.tooFar}
           onClick={() => onConfirm({ address: address.trim(), lat: mapFailed ? null : center.lat, lng: mapFailed ? null : center.lng, details: details.trim() })}
         >
-          {t('Manzilni tasdiqlash')}
+          {pinOnly ? t('Shu nuqtani tanlash') : t('Manzilni tasdiqlash')}
         </button>
       </div>
     </div>

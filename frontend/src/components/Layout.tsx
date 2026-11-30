@@ -4,6 +4,7 @@ import { cn, money } from '../lib/format';
 import { cartCount, cartEstimate, useAddress, useAuth, useCart, useConfig } from '../store';
 import { t } from '../lib/i18n';
 import AddressPicker from './AddressPicker';
+import { BranchSheet, usePickupBranch } from './Branches';
 import Icon, { type IconName } from './Icon';
 import { BrandLink } from './Brand';
 import ThemeSwitcher from './ThemeSwitcher';
@@ -48,27 +49,28 @@ function ModeToggle({ className }: { className?: string }) {
 function AddressRow({ compact = false }: { compact?: boolean }) {
   const { current, openPicker } = useAddress();
   const orderType = useCart((x) => x.orderType);
-  const config = useConfig((x) => x.config);
+  const openBranches = useCart((x) => x.openBranches);
+  const branch = usePickupBranch();
   const pickup = orderType === 'pickup';
   return (
     <button
-      onClick={() => (pickup ? undefined : openPicker())}
-      className={cn('group flex min-w-0 items-center gap-2 text-left', compact ? 'w-full' : 'max-w-[18rem]', pickup && 'cursor-default')}
+      onClick={() => (pickup ? openBranches(true) : openPicker())}
+      className={cn('group flex min-w-0 items-center gap-2 text-left', compact ? 'w-full' : 'max-w-[18rem]')}
       aria-label={pickup ? t('Olib ketish manzili') : t('Yetkazib berish manzilini tanlash')}
     >
       <Icon name={pickup ? 'store' : 'pin'} size={16} className="shrink-0 text-brand-600" />
       {compact ? (
         <span className="min-w-0 leading-tight">
           <span className="block truncate text-[11px] text-ink-3">{pickup ? t('Olib ketish manzili') : t('Yetkazib berish manzili')}</span>
-          <span className="block truncate text-[13.5px] font-semibold">{pickup ? config?.restaurant.address : current?.address || t('Manzilni tanlang')}</span>
+          <span className="block truncate text-[13.5px] font-semibold">{pickup ? branch?.address : current?.address || t('Manzilni tanlang')}</span>
         </span>
       ) : (
         <span className="min-w-0 truncate text-[13px]">
           <span className="text-ink-3">{pickup ? t('Restoran') : t('Manzil')}: </span>
-          <span className="font-semibold">{pickup ? config?.restaurant.address : current?.address || t('Manzilni tanlang')}</span>
+          <span className="font-semibold">{pickup ? branch?.address : current?.address || t('Manzilni tanlang')}</span>
         </span>
       )}
-      {!pickup && <Icon name="down" size={14} className="shrink-0 text-ink-3 transition group-hover:translate-y-0.5" />}
+      <Icon name="down" size={14} className="shrink-0 text-ink-3 transition group-hover:translate-y-0.5" />
     </button>
   );
 }
@@ -307,7 +309,7 @@ function ClosedBanner() {
 export default function Layout() {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, left: 0 });
   }, [pathname]);
   // product & checkout pages have their own sticky action bar instead of the tab bar
   const hideBottomNav = pathname.startsWith('/product/') || pathname === '/checkout';
@@ -325,6 +327,7 @@ export default function Layout() {
       <Footer />
       {!hideBottomNav && <BottomNav />}
       <AddressPicker />
+      <BranchSheet />
       <InstallPrompt />
     </div>
   );

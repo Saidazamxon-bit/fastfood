@@ -175,7 +175,7 @@ export default function OrderTrack() {
           <div className="card space-y-3 p-5 text-sm">
             <div>
               <div className="text-xs text-ink-3">{order.order_type === 'delivery' ? t('Yetkazib berish manzili') : t('Olib ketish')}</div>
-              <div className="font-medium">{order.order_type === 'delivery' ? order.address : config?.restaurant.address}</div>
+              <div className="font-medium">{order.order_type === 'delivery' ? order.address : order.branch ? `${order.branch.name} — ${order.branch.address}` : config?.restaurant.address}</div>
               {order.address_details && <div className="text-xs text-ink-3">{order.address_details}</div>}
             </div>
             <div>

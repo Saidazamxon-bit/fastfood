@@ -45,6 +45,7 @@ final class CatalogController
                 'percent' => (int)$s['bonus_percent'],
                 'max_spend_percent' => (int)$s['bonus_max_spend_percent'],
             ],
+            'branches' => array_map([\App\Services\Branches::class, 'present'], \App\Services\Branches::active()),
             'working_hours' => Settings::workingHours(),
             'is_open' => Settings::isOpen(),
             'accepting_orders' => $s['accepting_orders'] === '1',

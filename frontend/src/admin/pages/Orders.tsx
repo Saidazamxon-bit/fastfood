@@ -101,6 +101,13 @@ export function OrderDetail({ id, onChanged, onClose }: { id: number; onChanged:
           <div className="font-medium">{o.customer_name}</div>
           <a href={`tel:${o.customer_phone}`} className="font-medium text-brand-600">{formatPhone(o.customer_phone)}</a>
         </div>
+        {o.branch && (
+          <div>
+            <div className="text-xs text-ink-3">Filial</div>
+            <div className="font-medium">{o.branch.name}</div>
+            <div className="text-xs text-ink-3">{o.branch.address}</div>
+          </div>
+        )}
         {o.order_type === 'delivery' && (
           <div>
             <div className="text-xs text-ink-3">Manzil {o.distance_km !== null && `· ${o.distance_km} km`}</div>

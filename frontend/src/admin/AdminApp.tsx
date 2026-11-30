@@ -15,6 +15,7 @@ const Categories = lazy(() => import('./pages/Categories'));
 const Marketing = lazy(() => import('./pages/Marketing'));
 const Customers = lazy(() => import('./pages/Customers'));
 const SettingsPage = lazy(() => import('./pages/Settings'));
+const BranchesPage = lazy(() => import('./pages/Branches'));
 
 function AdminLogin() {
   const setSession = useAdminAuth((s) => s.setSession);
@@ -67,6 +68,7 @@ const NAV: { to: string; label: string; icon: IconName; roles?: AdminUser['role'
   { to: '/admin/categories', label: 'Kategoriyalar', icon: 'layers', roles: ['owner', 'manager'] },
   { to: '/admin/marketing', label: 'Aksiya va promo', icon: 'tag', roles: ['owner', 'manager'] },
   { to: '/admin/customers', label: 'Mijozlar', icon: 'users', roles: ['owner', 'manager'] },
+  { to: '/admin/branches', label: 'Filiallar', icon: 'store', roles: ['owner', 'manager'] },
   { to: '/admin/settings', label: 'Sozlamalar', icon: 'settings', roles: ['owner', 'manager'] },
 ];
 
@@ -188,6 +190,7 @@ function Shell() {
                   <Route path="categories" element={<Categories />} />
                   <Route path="marketing" element={<Marketing />} />
                   <Route path="customers" element={<Customers />} />
+                  <Route path="branches" element={<BranchesPage />} />
                   <Route path="settings" element={<SettingsPage />} />
                 </>
               )}

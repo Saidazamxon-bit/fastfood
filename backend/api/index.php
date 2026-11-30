@@ -10,6 +10,7 @@ use App\Controllers\Admin\DashboardController;
 use App\Controllers\Admin\OrdersController;
 use App\Controllers\Admin\ProductsController;
 use App\Controllers\Admin\SystemController;
+use App\Controllers\Admin\BranchesController;
 use App\Controllers\AuthController;
 use App\Controllers\CatalogController;
 use App\Controllers\OrderController;
@@ -31,6 +32,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
 try {
     if (Config::get('auto_install')) {
         App\Core\Installer::ensure();
+    } else {
+        App\Core\Installer::ensureMigrated();
     }
 } catch (\Throwable $e) {
     error_log('[fastfood][install] ' . $e->getMessage());
@@ -122,6 +125,11 @@ $r->group('/admin', [Auth::adminMiddleware()], function (Router $r) {
 
     $r->get('/customers', [SystemController::class, 'customers'], $catalog);
     $r->patch('/customers/{id}', [SystemController::class, 'updateCustomer'], $catalog);
+
+    $r->get('/branches', [BranchesController::class, 'index'], $catalog);
+    $r->post('/branches', [BranchesController::class, 'store'], $catalog);
+    $r->put('/branches/{id}', [BranchesController::class, 'update'], $catalog);
+    $r->delete('/branches/{id}', [BranchesController::class, 'destroy'], $catalog);
 
     $r->get('/settings', [SystemController::class, 'settings'], $catalog);
     $r->put('/settings', [SystemController::class, 'updateSettings'], $catalog);

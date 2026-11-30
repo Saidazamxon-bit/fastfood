@@ -68,8 +68,20 @@ export interface HomeData {
 export type DayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
 export type WorkingHours = Record<DayKey, { open: string; close: string; closed: boolean }>;
 
+export interface Branch {
+  id: number;
+  name: string;
+  city: string;
+  address: string;
+  phone: string;
+  lat: number;
+  lng: number;
+}
+
 export interface AppConfig {
   restaurant: { name: string; phone: string; address: string; about: string; lat: number; lng: number };
+  /** delivery is measured from the nearest one; older API versions may omit it */
+  branches?: Branch[];
   delivery: {
     enabled: boolean;
     pickup_enabled: boolean;
@@ -131,6 +143,7 @@ export interface Quote {
   promo_error: string | null;
   delivery_fee: number;
   distance_km: number | null;
+  branch?: Branch;
   bonus_available: number;
   bonus_used: number;
   bonus_earned: number;
@@ -168,6 +181,7 @@ export interface Order {
   lat: number | null;
   lng: number | null;
   distance_km: number | null;
+  branch?: { id: number; name: string; address: string } | null;
   comment: string | null;
   subtotal: number;
   discount: number;

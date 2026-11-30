@@ -302,5 +302,9 @@ const dict: Record<string, string> = {
   "Mening joylashuvim": "Моё местоположение",
   "Bu manzil yetkazib berish hududidan tashqarida ({d} km, maksimal {max} km)": "Этот адрес вне зоны доставки ({d} км, максимум {max} км)",
   "bonus": "бонусов",
+  "Filialgacha {d} km · yetkazib berish taxminan": "До филиала {d} км · доставка примерно",
+  "{sum} dan bepul": "бесплатно от {sum}",
+  "Shu nuqtani tanlash": "Выбрать эту точку",
+  "Filialni tanlang": "Выберите филиал",
 };
 export default dict;
