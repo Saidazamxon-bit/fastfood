@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { imageUrl } from '../lib/api';
 import { cn } from '../lib/format';
@@ -11,12 +11,20 @@ const CATEGORY_EMOJI: Record<string, string> = {
 
 /** Image with graceful fallback (offline / broken link) */
 export function FoodImage({ src, alt, className, width, category, eager }: { src: string | null; alt: string; className?: string; width?: number; category?: string; eager?: boolean }) {
-  const [failed, setFailed] = useState(false);
-  const [loaded, setLoaded] = useState(false);
   const url = imageUrl(src, width);
+  // state is keyed by URL: a new src starts fresh, and a cached image that fires `load`
+  // before any effect runs can never be reset back to "not loaded" afterwards
+  const [state, setState] = useState<{ url: string | null; loaded: boolean; failed: boolean }>({ url, loaded: false, failed: false });
+  const current = state.url === url ? state : { url, loaded: false, failed: false };
+  const failed = current.failed;
+  const loaded = current.loaded;
+  const setLoaded = (v: boolean) => setState({ url, loaded: v, failed: false });
+  const setFailed = (v: boolean) => setState({ url, loaded: false, failed: v });
+  const imgRef = useRef<HTMLImageElement | null>(null);
   useEffect(() => {
-    setFailed(false);
-    setLoaded(false);
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth > 0 && !loaded) setLoaded(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url]);
   if (!url || failed) {
     return (
@@ -29,6 +37,7 @@ export function FoodImage({ src, alt, className, width, category, eager }: { src
     <div className={cn('relative overflow-hidden', className)}>
       {!loaded && <div className="skeleton absolute inset-0" />}
       <img
+        ref={imgRef}
         src={url}
         alt={alt}
         loading={eager ? 'eager' : 'lazy'}
