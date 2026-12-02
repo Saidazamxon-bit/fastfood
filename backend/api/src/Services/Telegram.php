@@ -58,9 +58,14 @@ final class Telegram
         return self::enabled() ? Settings::get('telegram_bot_username') : '';
     }
 
-    public static function api(string $method, array $params = [], int $timeout = 4): ?array
+    /** Last Telegram API failure (shown by the diagnostics page) */
+    public static string $lastError = '';
+
+    public static function api(string $method, array $params = [], int $timeout = 10): ?array
     {
+        self::$lastError = '';
         if (!self::enabled()) {
+            self::$lastError = 'bot token is not configured';
             return null;
         }
         $base = rtrim((string)(Config::get('telegram.api_base') ?: 'https://api.telegram.org'), '/');
@@ -74,26 +79,93 @@ final class Telegram
                     CURLOPT_POSTFIELDS => $body,
                     CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
                     CURLOPT_RETURNTRANSFER => true,
-                    CURLOPT_CONNECTTIMEOUT => 3,
+                    CURLOPT_CONNECTTIMEOUT => 8,
                     CURLOPT_TIMEOUT => $timeout,
+                    // many shared hosts have broken IPv6 routes to Telegram
+                    CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
                 ]);
                 $res = curl_exec($ch);
+                if ($res === false) {
+                    self::$lastError = 'curl: ' . curl_error($ch);
+                }
                 curl_close($ch);
             } else {
                 $res = @file_get_contents($url, false, stream_context_create(['http' => [
                     'method' => 'POST', 'header' => "Content-Type: application/json\r\n", 'content' => $body, 'timeout' => $timeout, 'ignore_errors' => true,
                 ]]));
+                if ($res === false) {
+                    self::$lastError = 'http: ' . (error_get_last()['message'] ?? 'request failed') . (ini_get('allow_url_fopen') ? '' : ' (allow_url_fopen is off, curl is missing)');
+                }
             }
             $j = is_string($res) ? json_decode($res, true) : null;
             if (!is_array($j) || empty($j['ok'])) {
-                error_log('[telegram] ' . $method . ' failed: ' . (is_array($j) ? ($j['description'] ?? '') : 'no response'));
+                if (self::$lastError === '') {
+                    self::$lastError = is_array($j) ? (string)($j['description'] ?? 'error') : 'no response';
+                }
+                error_log('[telegram] ' . $method . ' failed: ' . self::$lastError);
                 return null;
             }
             return $j;
         } catch (\Throwable $e) {
+            self::$lastError = $e->getMessage();
             error_log('[telegram] ' . $method . ' error: ' . $e->getMessage());
             return null;
         }
+    }
+
+    /**
+     * Health report for /api/telegram/check?key=... — everything needed to see why the bot is silent.
+     * Optional &chat=<id> sends a test message.
+     */
+    public static function diagnose(?string $chat = null): array
+    {
+        $r = [
+            'php' => PHP_VERSION,
+            'php_ok' => version_compare(PHP_VERSION, '8.2.0', '>='),
+            'curl' => function_exists('curl_init'),
+            'allow_url_fopen' => (bool)ini_get('allow_url_fopen'),
+            'app_url' => self::appUrl(),
+            'webhook_url' => self::apiUrl() . '/telegram/webhook',
+            'token_configured' => self::enabled(),
+        ];
+        try {
+            Db::value('SELECT 1');
+            $r['database'] = 'ok';
+            $r['orders'] = (int)Db::value('SELECT COUNT(*) FROM orders');
+            $r['admin_chats'] = self::adminChats();
+        } catch (\Throwable $e) {
+            $r['database'] = 'ERROR: ' . $e->getMessage();
+        }
+        if (!self::enabled()) {
+            $r['verdict'] = "config.php: telegram.bot_token bo'sh yoki noto'g'ri";
+            return $r;
+        }
+        $me = self::api('getMe');
+        $r['telegram_reachable'] = $me !== null;
+        $r['bot'] = $me ? '@' . ($me['result']['username'] ?? '?') : null;
+        $r['telegram_error'] = $me ? null : self::$lastError;
+        $info = self::api('getWebhookInfo');
+        if ($info) {
+            $w = $info['result'];
+            $r['webhook_registered'] = $w['url'] ?? '';
+            $r['webhook_matches'] = ($w['url'] ?? '') === $r['webhook_url'];
+            $r['webhook_pending'] = $w['pending_update_count'] ?? 0;
+            $r['webhook_last_error'] = $w['last_error_message'] ?? null;
+        }
+        if ($chat !== null && $chat !== '' && $me) {
+            $ok = self::api('sendMessage', ['chat_id' => $chat, 'text' => '✅ Appetit bot: test xabari. Server Telegramga ulana oladi.']);
+            $r['test_message'] = $ok ? 'sent' : 'FAILED: ' . self::$lastError;
+        }
+        $r['verdict'] = match (true) {
+            !$r['php_ok'] => 'PHP versiyasini 8.2+ qiling',
+            !$r['curl'] && !$r['allow_url_fopen'] => "PHP'da curl kengaytmasini yoqing",
+            str_starts_with((string)$r['database'], 'ERROR') => "config.php dagi baza ma'lumotlari xato",
+            !$r['telegram_reachable'] => 'Hosting Telegramga ulana olmayapti: ' . $r['telegram_error'],
+            empty($r['webhook_matches']) => "Webhook boshqa manzilga ulangan — admin panelda 'Botni ulash' ni bosing",
+            !empty($r['webhook_last_error']) => 'Telegram webhookka yetolmayapti: ' . $r['webhook_last_error'],
+            default => "Hammasi joyida. Botga /start yozing.",
+        };
+        return $r;
     }
 
     public static function send(int|string $chatId, string $html, ?array $buttons = null): void

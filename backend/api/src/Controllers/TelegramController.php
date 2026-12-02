@@ -23,6 +23,16 @@ final class TelegramController
         return ['ok' => true]; // always 200, otherwise Telegram retries the same update
     }
 
+    /** Public health check, protected by the webhook secret: /api/telegram/check?key=...&chat=... */
+    public function check(Request $req): array
+    {
+        if (!Telegram::enabled() || !hash_equals(Telegram::webhookSecret(), (string)$req->query('key', ''))) {
+            throw HttpException::notFound();
+        }
+        $chat = $req->query('chat');
+        return Telegram::diagnose(is_string($chat) && preg_match('/^-?\d{3,20}$/', $chat) ? $chat : null);
+    }
+
     /** Admin: connect webhook + menu button */
     public function setup(Request $req): array
     {

@@ -57,6 +57,7 @@ $r->post('/cart/quote', [CatalogController::class, 'quote']);
 // ---------- orders
 $r->post('/orders', [OrderController::class, 'create']);
 $r->post('/telegram/webhook', [TelegramController::class, 'webhook']);
+$r->get('/telegram/check', [TelegramController::class, 'check']);
 $r->get('/orders/{code}', [OrderController::class, 'show']);
 $r->post('/orders/{code}/cancel', [OrderController::class, 'cancel']);
 $r->post('/orders/{code}/pay', [OrderController::class, 'pay']);
