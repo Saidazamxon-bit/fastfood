@@ -146,8 +146,14 @@ export default function Marketing() {
             {!banners.data ? Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-48 rounded-3xl" />) : banners.data.map((b) => (
               <div key={b.id} className={cn('card overflow-hidden', !b.is_active && 'opacity-60')}>
                 <div className="relative flex h-32 items-end p-4 text-white" style={{ backgroundColor: b.bg_color }}>
-                  <FoodImage src={b.image} alt="" width={400} className="absolute inset-y-0 right-0 w-1/2 opacity-80" />
-                  <div className="relative max-w-[60%] text-sm font-semibold leading-tight">{b.title}</div>
+                  {/* FoodImage sets its own `relative`, so it gets an absolutely positioned wrapper */}
+                  <div className="absolute inset-y-0 right-0 w-1/2">
+                    <FoodImage src={b.image} alt="" width={400} className="h-full w-full opacity-80" />
+                    <div className="absolute inset-0" style={{ background: `linear-gradient(to right, ${b.bg_color}, transparent 60%)` }} />
+                  </div>
+                  <div className="relative max-w-[60%] text-sm font-semibold leading-tight">
+                    {b.title.split(/(\[[^\]]+\])/).map((part, i) => (part.startsWith('[') && part.endsWith(']') ? <span key={i} className="text-amber-300">{part.slice(1, -1)}</span> : part))}
+                  </div>
                 </div>
                 <div className="flex items-center gap-2 p-3 text-xs text-ink-3">
                   <span className="flex-1 truncate">{b.link}{b.ends_at && ` · ${dateTime(b.ends_at)} gacha`}</span>

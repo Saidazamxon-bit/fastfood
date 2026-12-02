@@ -10,13 +10,13 @@ const OPTIONS: { v: ThemeMode; label: string; icon: IconName }[] = [
 ];
 
 /** Light / Dark / System segmented control. `onDark` = placed on an always-dark bar. */
-export default function ThemeSwitcher({ labels = false, onDark = false, className }: { labels?: boolean; onDark?: boolean; className?: string }) {
+export default function ThemeSwitcher({ labels = false, onDark = false, stretch = false, className }: { labels?: boolean; onDark?: boolean; stretch?: boolean; className?: string }) {
   const { mode, setMode } = useTheme();
   return (
     <div
       role="radiogroup"
       aria-label={t('Mavzu')}
-      className={cn('inline-flex shrink-0 items-center gap-0.5 rounded-full p-1', onDark ? 'bg-white/10 ring-1 ring-white/10' : 'bg-surface ring-1 ring-line/5', className)}
+      className={cn('items-center gap-0.5 rounded-full p-1', stretch ? 'flex w-full' : 'inline-flex shrink-0', onDark ? 'bg-white/10 ring-1 ring-white/10' : 'bg-surface ring-1 ring-line/5', className)}
     >
       {OPTIONS.map((o) => {
         const active = mode === o.v;
@@ -31,7 +31,7 @@ export default function ThemeSwitcher({ labels = false, onDark = false, classNam
             onClick={() => setMode(o.v)}
             className={cn(
               'inline-flex items-center gap-1.5 rounded-full text-xs font-medium transition',
-              labels ? 'px-3 py-1.5' : 'h-8 w-8 justify-center',
+              labels ? (stretch ? 'min-w-0 flex-1 justify-center px-2 py-1.5' : 'px-3 py-1.5') : 'h-8 w-8 justify-center',
               active
                 ? onDark
                   ? 'bg-white text-night'

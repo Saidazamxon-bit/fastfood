@@ -146,10 +146,12 @@ function FreshCard({ p }: { p: ProductListItem }) {
         <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold tracking-wide text-night">{t('YANGI')}</span>
         <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white">
           <div className="min-w-0">
-            <h3 className="truncate text-[20px] font-bold leading-tight tracking-tight">{p.name}</h3>
-            <div className="mt-0.5 text-sm font-semibold text-white/85">{money(p.price)}</div>
+            <h3 className="line-clamp-2 text-[19px] font-bold leading-tight tracking-tight">{p.name}</h3>
+            <div className="mt-1 text-sm font-semibold text-white/85">{money(p.price)}</div>
           </div>
-          <span className="btn-primary shrink-0 px-4 py-2.5 text-[13px]">{t("Sinab ko'rish")}</span>
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-600 text-white shadow-brand transition group-active:scale-95" aria-label={t("Sinab ko'rish")}>
+            <Icon name="right" size={20} strokeWidth={2.4} />
+          </span>
         </div>
       </div>
     </Link>
@@ -184,7 +186,7 @@ export default function Home() {
 
       {(!data || data.fresh.length > 0) && (
         <section className="mt-8">
-          <SectionHeader title={t('Nimalar yangilik?')} />
+          <SectionHeader title={t('Yangiliklar')} />
           <Rail>
             {!data
               ? Array.from({ length: 2 }, (_, i) => <Skeleton key={i} className="aspect-[16/10] w-[84%] shrink-0 rounded-[24px] sm:w-[440px]" />)

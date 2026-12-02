@@ -74,7 +74,7 @@ export function Summary({ quote, loading }: { quote: Quote | null; loading: bool
 
 export default function Cart() {
   const navigate = useNavigate();
-  const { lines, setQty, remove, clear, promoCode, setPromo, orderType, useBonus, setUseBonus, openBranches, branchId } = useCart();
+  const { lines, setQty, clear, promoCode, setPromo, orderType, useBonus, setUseBonus, openBranches, branchId } = useCart();
   const branch = usePickupBranch();
   void branchId; // re-quote when the pickup branch changes
   const address = useAddress((s) => s.current);
@@ -126,12 +126,8 @@ export default function Cart() {
                   <FoodImage src={l.image} alt={l.name} width={200} className="h-24 w-24 rounded-2xl" />
                 </Link>
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <div className="flex items-start justify-between gap-2">
-                    <Link to={`/product/${l.slug}`} className="font-semibold leading-snug hover:text-brand-600">{l.name}</Link>
-                    <button onClick={() => remove(l.key)} className="btn-icon -mr-1 -mt-1 h-8 w-8 text-ink-4 hover:bg-surface hover:text-brand-600" aria-label={`${l.name} — ${t("o'chirish")}`}>
-                      <Icon name="trash" size={16} />
-                    </button>
-                  </div>
+                  {/* removal lives in the stepper (its minus turns into a bin at 1) — no second bin here */}
+                  <Link to={`/product/${l.slug}`} className="font-semibold leading-snug hover:text-brand-600">{l.name}</Link>
                   {(l.options_label || ql?.options.size) && (
                     <p className="mt-0.5 line-clamp-2 text-xs text-ink-3">
                       {l.options_label || [ql?.options.size?.name, ...(ql?.options.extras ?? []).map((e) => `+ ${e.name}`), ql?.options.sauce && `Sous: ${ql.options.sauce.name}`].filter(Boolean).join(', ')}

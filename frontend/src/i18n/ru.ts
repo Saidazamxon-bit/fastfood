@@ -133,7 +133,7 @@ const dict: Record<string, string> = {
   "Naqd pul": "Наличные",
   "Narxlar server tomonidan qayta tekshiriladi. Tasdiqlash orqali siz buyurtma shartlariga rozilik bildirasiz.": "Цены перепроверяются сервером. Подтверждая заказ, вы соглашаетесь с условиями.",
   "Narxlar yangilandi — yangi summani tekshiring": "Цены обновились — проверьте новую сумму",
-  "Nimalar yangilik?": "Что нового?",
+  "Yangiliklar": "Что нового?",
   "O'chirish": "Удалить",
   "o'chirish": "удалить",
   "O'rnatish": "Установить",

@@ -210,11 +210,11 @@ export default function Products() {
     <div>
       <PageHeader title="Mahsulotlar" subtitle={data ? `${data.length} ta mahsulot` : undefined} actions={<button className="btn-primary" onClick={() => setEditing('new')} disabled={!cats.data?.length}><Icon name="plus" size={16} /> Yangi mahsulot</button>} />
       <div className="mb-4 flex flex-wrap gap-2">
-        <div className="relative">
+        <div className="relative w-full sm:w-auto">
           <Icon name="search" size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3" />
-          <input className="input w-60 bg-card py-2.5 pl-10 shadow-card" placeholder="Qidirish" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input className="input w-full bg-card sm:w-60 py-2.5 pl-10 shadow-card" placeholder="Qidirish" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
-        <select className="input w-auto bg-card py-2.5 shadow-card" value={cat} onChange={(e) => setCat(Number(e.target.value))}>
+        <select className="input w-full bg-card py-2.5 shadow-card sm:w-auto" value={cat} onChange={(e) => setCat(Number(e.target.value))}>
           <option value={0}>Barcha kategoriyalar</option>
           {cats.data?.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
         </select>

@@ -10,7 +10,7 @@ export interface City {
   lng: number;
 }
 
-export const COUNTRIES = [{ id: 'UZ', flag: '🇺🇿', name: { uz: "O'zbekiston", ru: 'Узбекистан', en: 'Uzbekistan' } as Record<Lang, string> }];
+export const COUNTRIES = [{ id: 'UZ', flag: 'UZ' as const, name: { uz: "O'zbekiston", ru: 'Узбекистан', en: 'Uzbekistan' } as Record<Lang, string> }];
 
 export const CITIES: City[] = [
   { id: 'tashkent', name: { uz: 'Toshkent', ru: 'Ташкент', en: 'Tashkent' }, lat: 41.3111, lng: 69.2797 },

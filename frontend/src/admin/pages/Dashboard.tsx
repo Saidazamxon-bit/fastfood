@@ -35,7 +35,7 @@ function Delta({ now, prev }: { now: number; prev: number }) {
   const pct = Math.round(((now - prev) / prev) * 100);
   const up = pct >= 0;
   return (
-    <span className={cn('inline-flex items-center gap-0.5 text-xs font-semibold', up ? 'text-emerald-700' : 'text-brand-700')}>
+    <span className={cn('inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap text-xs font-semibold', up ? 'text-emerald-700' : 'text-brand-700')}>
       {up ? '▲' : '▼'} {Math.abs(pct)}%
     </span>
   );
@@ -43,13 +43,13 @@ function Delta({ now, prev }: { now: number; prev: number }) {
 
 function Stat({ label, value, sub, icon, delta }: { label: string; value: string; sub?: React.ReactNode; icon: IconName; delta?: React.ReactNode }) {
   return (
-    <div className="card p-5">
-      <div className="flex items-center justify-between">
-        <span className="text-sm text-ink-3">{label}</span>
-        <span className="grid h-9 w-9 place-items-center rounded-xl bg-surface text-ink-2"><Icon name={icon} size={18} /></span>
+    <div className="card min-w-0 p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-xs text-ink-3 sm:text-sm">{label}</span>
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-surface text-ink-2 sm:h-9 sm:w-9"><Icon name={icon} size={17} /></span>
       </div>
-      <div className="mt-3 text-2xl font-bold tabular-nums tracking-tight">{value}</div>
-      <div className="mt-1 flex items-center gap-2 text-xs text-ink-3">{delta}{sub}</div>
+      <div className="mt-2 truncate text-lg font-bold tabular-nums tracking-tight sm:mt-3 sm:text-2xl">{value}</div>
+      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-ink-3 sm:text-xs">{delta}<span className="min-w-0">{sub}</span></div>
     </div>
   );
 }
@@ -132,7 +132,7 @@ export default function Dashboard() {
     return (
       <div className="space-y-4">
         <Skeleton className="h-8 w-48" />
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-32 rounded-3xl" />)}</div>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-32 rounded-3xl" />)}</div>
         <Skeleton className="h-72 rounded-3xl" />
       </div>
     );
@@ -157,7 +157,7 @@ export default function Dashboard() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Stat label="Bugungi savdo" value={money(data.today.revenue)} icon="chart" delta={<Delta now={data.today.revenue} prev={data.yesterday.revenue} />} sub="kechaga nisbatan" />
         <Stat label="Bugungi buyurtmalar" value={num(data.today.orders)} icon="receipt" delta={<Delta now={data.today.orders} prev={data.yesterday.orders} />} sub={`o'rtacha chek ${money(data.today.avg_check)}`} />
         <Stat label="Oylik savdo" value={money(data.month.revenue)} icon="layers" delta={<Delta now={data.month.revenue} prev={data.prev_month.revenue} />} sub={`${num(data.month.orders)} ta buyurtma`} />

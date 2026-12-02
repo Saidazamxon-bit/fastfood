@@ -6,10 +6,6 @@ import { useToast } from '../store';
 import Icon, { type IconName } from './Icon';
 import { t } from '../lib/i18n';
 
-const CATEGORY_EMOJI: Record<string, string> = {
-  cheesesteak: '🥪', burger: '🍔', 'hot-dog': '🌭', snacks: '🍟', drinks: '🥤', sauces: '🥫', combo: '🍱',
-};
-
 /** Image with graceful fallback (offline / broken link) */
 export function FoodImage({ src, alt, className, width, category, eager }: { src: string | null; alt: string; className?: string; width?: number; category?: string; eager?: boolean }) {
   const url = imageUrl(src, width);
@@ -29,8 +25,9 @@ export function FoodImage({ src, alt, className, width, category, eager }: { src
   }, [url]);
   if (!url || failed) {
     return (
-      <div className={cn('grid place-items-center bg-gradient-to-br from-orange-50 via-amber-50 to-red-50', className)} role="img" aria-label={alt}>
-        <span className="text-5xl drop-shadow-sm sm:text-6xl">{CATEGORY_EMOJI[category ?? ''] ?? '🍔'}</span>
+      // brand "a" mark instead of a food emoji: emoji render as empty boxes on some Windows / Telegram Desktop setups
+      <div className={cn('grid place-items-center bg-surface-2', className)} role="img" aria-label={alt} data-category={category}>
+        <span className="font-brand text-[clamp(2rem,40%,4.5rem)] font-semibold leading-none text-ink/15" style={{ marginTop: '-0.12em' }} aria-hidden="true">a</span>
       </div>
     );
   }

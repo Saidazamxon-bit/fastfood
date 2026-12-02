@@ -244,6 +244,18 @@ function BottomNav() {
 const DAY_LABEL: Record<string, string> = { mon: 'Du', tue: 'Se', wed: 'Ch', thu: 'Pa', fri: 'Ju', sat: 'Sh', sun: 'Ya' };
 const dayLabel = (d: string) => t(DAY_LABEL[d]);
 
+/** Consecutive days with the same hours collapse into one row: "Du – Ju  09:00–23:59" */
+function groupHours(wh: Record<string, { open: string; close: string; closed: boolean }>) {
+  const rows: { from: string; to: string; hours: string }[] = [];
+  for (const [d, h] of Object.entries(wh)) {
+    const hours = h.closed ? t('Dam olish') : `${h.open}–${h.close}`;
+    const last = rows[rows.length - 1];
+    if (last && last.hours === hours) last.to = d;
+    else rows.push({ from: d, to: d, hours });
+  }
+  return rows.map((r) => ({ days: r.from === r.to ? dayLabel(r.from) : `${dayLabel(r.from)} – ${dayLabel(r.to)}`, hours: r.hours }));
+}
+
 function Footer() {
   const config = useConfig((s) => s.config);
   return (
@@ -271,12 +283,12 @@ function Footer() {
         </div>
         <div>
           <h4 className="mb-3 text-sm font-semibold text-white">{t('Ish vaqti')}</h4>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+          <ul className="max-w-xs space-y-1.5 text-sm">
             {config &&
-              Object.entries(config.working_hours).map(([d, h]) => (
-                <li key={d} className="flex justify-between gap-2">
-                  <span>{dayLabel(d)}</span>
-                  <span className="tabular-nums text-white/90">{h.closed ? t('Dam olish') : `${h.open}–${h.close}`}</span>
+              groupHours(config.working_hours).map((g) => (
+                <li key={g.days} className="flex justify-between gap-4">
+                  <span>{g.days}</span>
+                  <span className="tabular-nums text-white/90">{g.hours}</span>
                 </li>
               ))}
           </ul>

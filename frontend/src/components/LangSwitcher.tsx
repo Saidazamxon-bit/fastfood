@@ -1,11 +1,12 @@
 import { t } from '../lib/i18n';
 import { cn } from '../lib/format';
 import { usePrefs, type Lang } from '../lib/prefs';
+import type { FlagCode } from './Flag';
 
-export const LANG_OPTIONS: { v: Lang; short: string; label: string; flag: string }[] = [
-  { v: 'uz', short: 'UZ', label: "O'zbekcha", flag: '🇺🇿' },
-  { v: 'ru', short: 'RU', label: 'Русский', flag: '🇷🇺' },
-  { v: 'en', short: 'EN', label: 'English', flag: '🇬🇧' },
+export const LANG_OPTIONS: { v: Lang; short: string; label: string; flag: FlagCode }[] = [
+  { v: 'uz', short: 'UZ', label: "O'zbekcha", flag: 'UZ' },
+  { v: 'ru', short: 'RU', label: 'Русский', flag: 'RU' },
+  { v: 'en', short: 'EN', label: 'English', flag: 'GB' },
 ];
 
 /** UZ / RU / EN segmented control — persists and re-renders the whole app */

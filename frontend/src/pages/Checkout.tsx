@@ -351,7 +351,7 @@ export default function Checkout() {
               onClick={() => setPayment(p.v)}
               className="flex w-full items-center gap-4 border-b border-line/10 py-3.5 text-left disabled:cursor-not-allowed disabled:opacity-45"
             >
-              <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-xl', p.v === 'click' ? 'bg-sky-500 text-white' : p.v === 'payme' ? 'bg-teal-500 text-white' : 'bg-surface text-ink')}>
+              <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-xl', p.v === 'click' ? 'bg-sky-500 text-white' : p.v === 'payme' ? 'bg-teal-500 text-white' : 'bg-surface-2 text-ink')}>
                 {p.v === 'click' ? <b className="text-xs">click</b> : p.v === 'payme' ? <b className="text-[11px]">payme</b> : <Icon name={p.icon} size={20} />}
               </span>
               <span className="min-w-0 flex-1">

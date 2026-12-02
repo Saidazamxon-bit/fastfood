@@ -211,7 +211,7 @@ export default function Settings() {
         </label>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
         <section className="card space-y-3 p-5">
           <h2 className="font-semibold">Restoran</h2>
           <div className="grid gap-3 sm:grid-cols-2">
