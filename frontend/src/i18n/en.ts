@@ -325,5 +325,15 @@ const dict: Record<string, string> = {
   "Keyinroq": "Later",
   "Yoqish": "Turn on",
   "Holatni Telegram'da kuzatish": "Track status in Telegram",
+  "Manzilni kiritish usuli": "How to enter the address",
+  "Xaritada": "On the map",
+  "Qo'lda yozish": "Type it in",
+  "Masalan: Amir Temur ko'chasi, 15-uy": "e.g. 15 Amir Temur street",
+  "Mo'ljal": "Landmark",
+  "ixtiyoriy": "optional",
+  "Masalan: Korzinka yonida": "e.g. next to Korzinka",
+  "Xaritada nuqta belgilanmasa, yetkazib berish bazaviy narxda hisoblanadi, kuryer esa yozilgan manzil bo'yicha keladi.": "Without a point on the map, delivery is charged at the base rate and the courier comes to the address you typed.",
+  "Podyezd, qavat, xonadon": "Entrance, floor, flat",
+  "Manzilni kiriting": "Enter the address",
 };
 export default dict;

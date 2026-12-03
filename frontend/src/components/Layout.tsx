@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { cn, money } from '../lib/format';
 import { cartCount, cartEstimate, useAddress, useAuth, useCart, useConfig } from '../store';
@@ -184,58 +184,81 @@ function Header() {
   );
 }
 
-/** Persistent bottom tab bar (phones). Height 64px + iPhone home-indicator safe area. */
+/**
+ * Floating "liquid glass" tab bar (phones): a frosted pill with four tabs and a
+ * glass lens that slides to the active one, plus a round cart button beside it.
+ */
 function BottomNav() {
-  const count = cartCount(useCart((s) => s.lines));
+  const lines = useCart((s) => s.lines);
+  const count = cartCount(lines);
   const lastAddedAt = useCart((s) => s.lastAddedAt);
   const user = useAuth((s) => s.user);
+  const { pathname } = useLocation();
   const [bump, setBump] = useState(false);
   useEffect(() => {
     if (!lastAddedAt) return;
     setBump(true);
-    const t = setTimeout(() => setBump(false), 400);
+    const t = setTimeout(() => setBump(false), 450);
     return () => clearTimeout(t);
   }, [lastAddedAt]);
 
-  const items: { to: string; icon: IconName; label: string; end?: boolean; badge?: number; match?: string[] }[] = [
-    { to: '/', icon: 'home', label: t('Asosiy'), end: true },
-    { to: '/menu', icon: 'grid', label: t('Menyu'), match: ['/product/'] },
-    { to: '/cart', icon: 'cart', label: t('Savatcha'), badge: count },
-    { to: user ? '/account/orders' : '/orders', icon: 'receipt', label: t('Buyurtmalar'), match: ['/order/'] },
-    { to: user ? '/account' : '/login', icon: 'user', label: t('Profil'), end: true },
+  const items: { to: string; icon: IconName; label: string; match: (p: string) => boolean }[] = [
+    { to: '/', icon: 'home', label: t('Asosiy'), match: (p) => p === '/' || p.startsWith('/promotions') },
+    { to: '/menu', icon: 'utensils', label: t('Menyu'), match: (p) => p.startsWith('/menu') || p.startsWith('/product/') },
+    { to: user ? '/account/orders' : '/orders', icon: 'orders', label: t('Buyurtmalar'), match: (p) => p.startsWith('/account/orders') || p.startsWith('/orders') || p.startsWith('/order/') },
+    { to: user ? '/account' : '/login', icon: 'user', label: t('Profil'), match: (p) => (p.startsWith('/account') && !p.startsWith('/account/orders')) || p.startsWith('/login') || p.startsWith('/register') },
   ];
-  const { pathname } = useLocation();
+  const active = items.findIndex((it) => it.match(pathname));
+  const cartActive = pathname === '/cart';
+
+  // replay the "liquid" stretch every time the lens moves
+  const [moves, setMoves] = useState(0);
+  const prev = useRef(active);
+  useEffect(() => {
+    if (prev.current !== active && prev.current !== -1 && active !== -1) setMoves((m) => m + 1);
+    prev.current = active;
+  }, [active]);
+
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-[700] border-t border-line/5 bg-card/95 pb-safe backdrop-blur-xl md:hidden" aria-label={t('Pastki menyu')}>
-      <div className="mx-auto flex h-16 max-w-lg items-stretch">
-        {items.map((it) => (
-          <NavLink
-            key={it.label}
-            to={it.to}
-            end={it.end}
-            className={({ isActive }) => {
-              const active = isActive || !!it.match?.some((m) => pathname.startsWith(m));
-              return cn('relative flex flex-1 flex-col items-center justify-center gap-1 text-[10.5px] font-medium transition active:scale-95', active ? 'text-brand-600' : 'text-ink-3');
-            }}
+    <nav className="tabbar pointer-events-none fixed inset-x-0 z-[700] px-3 md:hidden" aria-label={t('Pastki menyu')}>
+      <div className="pointer-events-auto mx-auto flex max-w-md items-center gap-2">
+        <div className="glass relative grid h-[62px] min-w-0 flex-1 grid-cols-4 rounded-full p-[5px]">
+          <span
+            aria-hidden="true"
+            className={cn('absolute bottom-[5px] left-[5px] top-[5px] w-[calc((100%-10px)/4)] transition-[transform,opacity] duration-500 ease-[cubic-bezier(.3,1.35,.5,1)]', active === -1 && 'opacity-0')}
+            style={{ transform: `translateX(${Math.max(active, 0) * 100}%)` }}
           >
-            {({ isActive }) => {
-              const active = isActive || !!it.match?.some((m) => pathname.startsWith(m));
-              return (
-                <>
-                  <span className={cn('relative grid h-8 w-12 place-items-center rounded-full transition', active && 'bg-brand-50', !!it.badge && bump && 'animate-pop')}>
-                    <Icon name={it.icon} size={22} strokeWidth={active ? 2.2 : 1.7} />
-                    {!!it.badge && (
-                      <span className="absolute -right-0.5 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-white ring-2 ring-card">
-                        {it.badge}
-                      </span>
-                    )}
-                  </span>
-                  <span className={active ? 'font-semibold' : ''}>{it.label}</span>
-                </>
-              );
-            }}
-          </NavLink>
-        ))}
+            <span key={moves} className={cn('glass-lens block h-full w-full rounded-full', moves > 0 && 'animate-liquid')} />
+          </span>
+          {items.map((it, i) => {
+            const on = i === active;
+            return (
+              <Link
+                key={it.label}
+                to={it.to}
+                aria-current={on ? 'page' : undefined}
+                className={cn('relative z-10 flex min-w-0 flex-col items-center justify-center gap-[3px] rounded-full transition-colors active:scale-95', on ? 'text-brand-600' : 'text-ink-2')}
+              >
+                <Icon name={it.icon} size={22} strokeWidth={on ? 2.2 : 1.9} />
+                <span className="max-w-full truncate px-0.5 text-[10.5px] font-semibold leading-none tracking-tight">{it.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+        <Link
+          to="/cart"
+          aria-label={count ? `${t('Savatcha')}: ${count}` : t('Savatcha')}
+          aria-current={cartActive ? 'page' : undefined}
+          className={cn('glass relative grid h-[62px] w-[62px] shrink-0 place-items-center rounded-full transition active:scale-95', cartActive ? 'text-brand-600' : 'text-ink-2', bump && 'animate-pop')}
+        >
+          {cartActive && <span aria-hidden="true" className="glass-lens absolute inset-[5px] rounded-full" />}
+          <Icon name="cart" size={24} strokeWidth={cartActive ? 2.2 : 1.9} className="relative" />
+          {count > 0 && (
+            <span className="absolute -right-0.5 -top-0.5 grid h-[22px] min-w-[22px] place-items-center rounded-full bg-brand-600 px-1.5 text-[11px] font-bold text-white shadow-brand ring-2 ring-card">
+              {count > 99 ? '99+' : count}
+            </span>
+          )}
+        </Link>
       </div>
     </nav>
   );
@@ -247,7 +270,7 @@ const dayLabel = (d: string) => t(DAY_LABEL[d]);
 function Footer() {
   const config = useConfig((s) => s.config);
   return (
-    <footer className="mt-16 bg-night pb-[calc(6rem+env(safe-area-inset-bottom))] pt-12 text-white/70 md:pb-12">
+    <footer className="mt-16 bg-night pb-[calc(var(--tabbar)+1.5rem)] pt-12 text-white/70 md:pb-12">
       <div className="container-x grid gap-10 md:grid-cols-4">
         <div className="md:col-span-2">
           <Logo />

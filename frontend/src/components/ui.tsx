@@ -139,7 +139,7 @@ export function Spinner({ className }: { className?: string }) {
 export function Toaster() {
   const { toasts, dismiss } = useToast();
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[1100] flex flex-col items-center gap-2 px-4 md:bottom-6" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--tabbar)+12px)] z-[1100] flex flex-col items-center gap-2 px-4 md:bottom-6" aria-live="polite">
       {toasts.map((x) => (
         <div
           key={x.id}

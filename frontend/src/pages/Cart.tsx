@@ -128,9 +128,11 @@ export default function Cart() {
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex items-start justify-between gap-2">
                     <Link to={`/product/${l.slug}`} className="font-semibold leading-snug hover:text-brand-600">{l.name}</Link>
-                    <button onClick={() => remove(l.key)} className="btn-icon -mr-1 -mt-1 h-8 w-8 text-ink-4 hover:bg-surface hover:text-brand-600" aria-label={`${l.name} — ${t("o'chirish")}`}>
-                      <Icon name="trash" size={16} />
-                    </button>
+                    {l.quantity > 1 && (
+                      <button onClick={() => remove(l.key)} className="btn-icon -mr-1 -mt-1 h-8 w-8 text-ink-4 hover:bg-surface hover:text-brand-600" aria-label={`${l.name} — ${t("o'chirish")}`}>
+                        <Icon name="x" size={16} />
+                      </button>
+                    )}
                   </div>
                   {(l.options_label || ql?.options.size) && (
                     <p className="mt-0.5 line-clamp-2 text-xs text-ink-3">
@@ -239,13 +241,13 @@ export default function Cart() {
 
       {/* phone: checkout bar pinned above the tab bar */}
       <div className="h-24 md:hidden" aria-hidden="true" />
-      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-[650] border-t border-line/5 bg-card/95 px-4 py-3 backdrop-blur-xl md:hidden">
-        <div className="mx-auto flex max-w-lg items-center gap-3">
+      <div className="fixed inset-x-3 bottom-[calc(var(--tabbar)-2px)] z-[650] md:hidden">
+        <div className="glass mx-auto flex max-w-md items-center gap-3 rounded-[28px] py-2.5 pl-5 pr-2.5">
           <div className="min-w-0 leading-tight">
             <div className="text-[11px] text-ink-3">{t('Jami')}{quote?.bonus_earned ? ` · +${money(quote.bonus_earned)} ${t('bonus')}` : ''}</div>
             <div className="truncate text-lg font-bold tabular-nums">{quote ? money(quote.total) : '—'}</div>
           </div>
-          <button className="btn-primary ml-auto flex-1 py-3.5 text-[15px]" disabled={!canCheckout} onClick={goCheckout}>
+          <button className="btn-primary ml-auto flex-1 rounded-full py-3.5 text-[15px]" disabled={!canCheckout} onClick={goCheckout}>
             {t('Rasmiylashtirish')} <Icon name="right" size={18} />
           </button>
         </div>

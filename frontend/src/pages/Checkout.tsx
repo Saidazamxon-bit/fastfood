@@ -264,7 +264,7 @@ export default function Checkout() {
 
         {delivery ? (
           <>
-            <Row icon="pin" label={t('Yetkazib berish manzili')} value={address?.address} placeholder={t('Manzilni tanlang')} onClick={chooseAddress} error={errors.address} />
+            <Row icon="pin" label={t('Yetkazib berish manzili')} value={address?.address} placeholder={t('Manzilni kiriting')} onClick={chooseAddress} error={errors.address} />
             {saved.data && saved.data.length > 0 && (
               <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto border-b border-line/10 px-4 py-3">
                 {saved.data.map((a) => (
@@ -398,13 +398,13 @@ export default function Checkout() {
       </div>
 
       {/* sticky confirm bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 rounded-t-[28px] bg-card shadow-[0_-8px_30px_rgba(0,0,0,0.08)] ring-1 ring-line/5">
-        <div className="mx-auto flex max-w-2xl items-center gap-4 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-6">
+      <div className="fixed inset-x-3 bottom-[max(10px,calc(env(safe-area-inset-bottom)-6px))] z-40">
+        <div className="glass mx-auto flex max-w-2xl items-center gap-4 rounded-[30px] py-2.5 pl-5 pr-2.5">
           <div className="min-w-0">
-            <div className="text-sm text-ink-3">{t('Jami')}</div>
-            <div className="truncate text-[26px] font-bold leading-tight tabular-nums">{quote ? money(quote.total) : '—'}</div>
+            <div className="text-xs text-ink-3">{t('Jami')}</div>
+            <div className="truncate text-[22px] font-bold leading-tight tabular-nums">{quote ? money(quote.total) : '—'}</div>
           </div>
-          <button type="submit" className="btn-primary ml-auto min-w-[46%] py-4 text-base" disabled={!canSubmit}>
+          <button type="submit" className="btn-primary ml-auto min-w-[46%] rounded-full py-4 text-base" disabled={!canSubmit}>
             {submitting && <Spinner />}
             {submitting ? t('Yuborilmoqda...') : t('Tasdiqlash')}
           </button>

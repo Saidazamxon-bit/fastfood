@@ -1,11 +1,12 @@
 import { t } from '../lib/i18n';
 import { cn } from '../lib/format';
 import { usePrefs, type Lang } from '../lib/prefs';
+import Flag from './Flag';
 
-export const LANG_OPTIONS: { v: Lang; short: string; label: string; flag: string }[] = [
-  { v: 'uz', short: 'UZ', label: "O'zbekcha", flag: '🇺🇿' },
-  { v: 'ru', short: 'RU', label: 'Русский', flag: '🇷🇺' },
-  { v: 'en', short: 'EN', label: 'English', flag: '🇬🇧' },
+export const LANG_OPTIONS: { v: Lang; short: string; label: string }[] = [
+  { v: 'uz', short: 'UZ', label: "O'zbekcha" },
+  { v: 'ru', short: 'RU', label: 'Русский' },
+  { v: 'en', short: 'EN', label: 'English' },
 ];
 
 /** UZ / RU / EN segmented control — persists and re-renders the whole app */
@@ -24,10 +25,11 @@ export default function LangSwitcher({ onDark = false, className }: { onDark?: b
             title={o.label}
             onClick={() => setLang(o.v)}
             className={cn(
-              'rounded-full px-3 py-1.5 text-xs font-semibold transition',
+              'inline-flex items-center gap-1.5 rounded-full py-1.5 pl-1.5 pr-3 text-xs font-semibold transition',
               active ? (onDark ? 'bg-white text-night' : 'bg-card text-ink shadow-sm') : onDark ? 'text-white/60 hover:text-white' : 'text-ink-3 hover:text-ink'
             )}
           >
+            <Flag lang={o.v} round size={18} className={cn('transition', !active && 'opacity-70 grayscale-[.3]')} />
             {o.short}
           </button>
         );

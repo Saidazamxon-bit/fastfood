@@ -31,6 +31,8 @@ export default {
         'splash-word': { '0%': { opacity: 0, transform: 'translateY(14px) scale(.96)' }, '100%': { opacity: 1, transform: 'none' } },
         'slide-in': { from: { opacity: 0, transform: 'translateX(24px)' }, to: { opacity: 1, transform: 'none' } },
         'slide-up': { from: { transform: 'translateY(100%)' }, to: { transform: 'none' } },
+        // the tab-bar lens stretches like a drop of liquid while it travels
+        liquid: { '0%': { transform: 'scale(1)' }, '30%': { transform: 'scale(1.16, 1.12)' }, '60%': { transform: 'scale(.97, 1.02)' }, '100%': { transform: 'scale(1)' } },
         pop: { '0%': { transform: 'scale(1)' }, '40%': { transform: 'scale(1.25)' }, '100%': { transform: 'scale(1)' } },
       },
       animation: {
@@ -40,6 +42,7 @@ export default {
         'slide-in': 'slide-in .3s cubic-bezier(.2,.8,.2,1) both',
         'slide-up': 'slide-up .28s cubic-bezier(.2,.8,.2,1) both',
         pop: 'pop .35s ease-out',
+        liquid: 'liquid .6s cubic-bezier(.3,1.2,.5,1)',
       },
     },
   },

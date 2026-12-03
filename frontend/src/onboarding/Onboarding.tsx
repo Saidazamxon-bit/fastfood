@@ -1,16 +1,17 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { AddressPickerBody } from '../components/AddressPicker';
 import { Wordmark } from '../components/Brand';
+import Flag from '../components/Flag';
 import Icon from '../components/Icon';
 import { t } from '../lib/i18n';
 import { cn } from '../lib/format';
 import { CITIES, COUNTRIES, cityById, usePrefs, type Lang } from '../lib/prefs';
 import { useAddress, useCart } from '../store';
 
-const LANGS: { v: Lang; flag: string; label: string; hint: string; title: string; sub: string }[] = [
-  { v: 'uz', flag: '🇺🇿', label: "O'zbekcha", hint: 'Davom etish', title: 'Tilni tanlang', sub: 'Ilova shu tilda ishlaydi. Keyin profilda almashtirish mumkin.' },
-  { v: 'ru', flag: '🇷🇺', label: 'Русский', hint: 'Продолжить', title: 'Выберите язык', sub: 'Приложение будет на этом языке. Его можно сменить в профиле.' },
-  { v: 'en', flag: '🇬🇧', label: 'English', hint: 'Continue', title: 'Choose your language', sub: 'The app will use this language. You can change it in your profile.' },
+const LANGS: { v: Lang; label: string; hint: string; title: string; sub: string }[] = [
+  { v: 'uz', label: "O'zbekcha", hint: 'Davom etish', title: 'Tilni tanlang', sub: 'Ilova shu tilda ishlaydi. Keyin profilda almashtirish mumkin.' },
+  { v: 'ru', label: 'Русский', hint: 'Продолжить', title: 'Выберите язык', sub: 'Приложение будет на этом языке. Его можно сменить в профиле.' },
+  { v: 'en', label: 'English', hint: 'Continue', title: 'Choose your language', sub: 'The app will use this language. You can change it in your profile.' },
 ];
 
 type Step = 'lang' | 'country' | 'city' | 'address';
@@ -94,7 +95,7 @@ export default function Onboarding() {
       >
         <div className="space-y-2.5 px-5 pb-6" role="radiogroup">
           {LANGS.map((l) => (
-            <Option key={l.v} selected={lang === l.v} onClick={() => prefs.setLang(l.v)} left={<span className="text-3xl leading-none">{l.flag}</span>} title={l.label} />
+            <Option key={l.v} selected={lang === l.v} onClick={() => prefs.setLang(l.v)} left={<Flag lang={l.v} round size={36} />} title={l.label} />
           ))}
         </div>
       </Shell>
@@ -112,7 +113,7 @@ export default function Onboarding() {
       >
         <div className="space-y-2.5 px-5 pb-6" role="radiogroup">
           {COUNTRIES.map((c) => (
-            <Option key={c.id} selected={prefs.country === c.id} onClick={() => prefs.setCountry(c.id)} left={<span className="text-3xl leading-none">{c.flag}</span>} title={c.name[lang]} />
+            <Option key={c.id} selected={prefs.country === c.id} onClick={() => prefs.setCountry(c.id)} left={<Flag lang={c.flag} round size={36} />} title={c.name[lang]} />
           ))}
           <p className="flex items-center gap-2 px-1 pt-2 text-xs text-ink-4">
             <Icon name="info" size={14} /> {t("Boshqa mamlakatlar tez orada qo'shiladi")}

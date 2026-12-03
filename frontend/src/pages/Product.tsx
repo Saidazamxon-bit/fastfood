@@ -206,14 +206,14 @@ export default function Product() {
           )}
 
           {/* add to cart bar: sticky on mobile, inline on desktop */}
-          <div className="fixed inset-x-0 bottom-0 z-[650] border-t border-line/5 bg-card/95 px-4 pb-safe pt-3 backdrop-blur-xl md:static md:mt-8 md:rounded-3xl md:border-0 md:p-4 md:shadow-card">
-            <div className="mx-auto flex max-w-7xl items-center gap-3 pb-3 md:pb-0">
+          <div className="glass fixed inset-x-3 bottom-[var(--tabbar-gap)] z-[650] rounded-[30px] p-2 md:static md:mt-8 md:rounded-3xl md:bg-card md:p-4 md:shadow-card md:backdrop-blur-none">
+            <div className="mx-auto flex max-w-7xl items-center gap-2.5">
               <QtyStepper value={qty} onChange={(v) => setQty(Math.max(1, v))} />
-              <button className="btn-primary flex-1 px-4 py-3.5 text-[15px]" disabled={!p.is_available} onClick={addToCart}>
-                <Icon name="cart" size={20} />
+              <button className="btn-primary min-w-0 flex-1 gap-1.5 rounded-full px-4 py-3.5 text-[14px] min-[400px]:text-[15px] md:rounded-2xl" disabled={!p.is_available} onClick={addToCart}>
+                <Icon name="cart" size={20} className="hidden shrink-0 min-[400px]:block" />
                 {p.is_available ? (
                   <>
-                    <span>{t('Savatchaga')}</span>
+                    <span className="truncate">{t('Savatchaga')}</span>
                     <span className="ml-auto whitespace-nowrap tabular-nums">{money(unitPrice * qty)}</span>
                   </>
                 ) : (
